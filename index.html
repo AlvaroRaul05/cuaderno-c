@@ -2351,6 +2351,113 @@ int main() {
     return 0;
 }`)]);
 
+exam('coop', 'Simulacro 4 · cooperativa y stock', 'Matriz con vector de precios y registros con subprogramas.', [
+tema('Tema I · Cooperativa agrícola', 'Una cooperativa registra la producción mensual en toneladas de sus 4 parcelas durante los 6 meses del primer semestre. Se guarda en una matriz de float <code>M</code>: cada fila es una parcela (0 a 3) y cada columna un mes (0 a 5, de enero a junio). El vector <code>precio_tonelada</code> tiene el precio de venta en Gs. por tonelada de cada parcela.<br><br><b>1. Lectura validada:</b> leé la matriz por filas (cada valor &gt;= 0) y después los 4 precios (cada uno &gt; 0). Si un valor no es válido, volvé a leerlo.<br><b>2. Cálculos:</b> imprimí <code>Produccion total: 410.00 toneladas</code> y <code>Mes de mayor produccion: 4 (115.00 toneladas)</code>, sumando todas las parcelas (si hay empate, el primer mes).<br><b>3. Subprograma <code>calcular_ingresos_parcelas</code>:</b> procedimiento que recibe <code>M</code> y <code>precio_tonelada</code> y devuelve cargado el vector <code>ingresos</code>, donde <code>ingresos[i]</code> = producción total de la parcela i × <code>precio_tonelada[i]</code>.<br><b>4. Resultados:</b> imprimí en forma de tabla la matriz (encabezado <code>Parcela Ene Feb Mar Abr May Jun</code> y una fila por parcela que empieza con su número) y luego el vector (encabezado <code>Parcela Ingreso</code> y filas <code>0 210000.00</code>). Todo con 2 decimales.',
+ [T('10 20 -3 30 40 50 60\n5.5 4.5 10 10 20 10\n0 0 15 25 35 5\n12 8 10 10 10 10\n1000 0 2000 -1 1500 500.5', 'Produccion total: 410.00 toneladas', 'Mes de mayor produccion: 4 (115.00 toneladas)', 'Parcela Ene Feb Mar Abr May Jun', '0 10.00 20.00 30.00 40.00 50.00 60.00', '1 5.50 4.50 10.00 10.00 20.00 10.00', '2 0.00 0.00 15.00 25.00 35.00 5.00', '3 12.00 8.00 10.00 10.00 10.00 10.00', 'Parcela Ingreso', '0 210000.00', '1 120000.00', '2 120000.00', '3 30030.00'),
+  T('1 1 1 1 1 1\n1 1 1 1 1 1\n1 1 1 1 1 1\n1 1 1 1 1 1\n100 200 300 400', 'Produccion total: 24.00 toneladas', 'Mes de mayor produccion: 0 (4.00 toneladas)', 'Parcela Ingreso', '0 600.00', '1 1200.00', '2 1800.00', '3 2400.00')],
+R`#include <stdio.h>
+#define PARCELAS 4
+#define MESES 6
+// Carga ingresos[i] = produccion total de la parcela i * su precio
+void calcular_ingresos_parcelas(float M[PARCELAS][MESES], float precio_tonelada[PARCELAS], float ingresos[PARCELAS]) {
+    for (int i = 0; i < PARCELAS; i++) {
+        float suma = 0;
+        for (int j = 0; j < MESES; j++) suma += M[i][j];
+        ingresos[i] = suma * precio_tonelada[i];
+    }
+}
+int main() {
+    float M[PARCELAS][MESES], precio_tonelada[PARCELAS], ingresos[PARCELAS];
+    // 1. Lectura validada
+    for (int i = 0; i < PARCELAS; i++)
+        for (int j = 0; j < MESES; j++)
+            do { scanf("%f", &M[i][j]); } while (M[i][j] < 0);
+    for (int i = 0; i < PARCELAS; i++)
+        do { scanf("%f", &precio_tonelada[i]); } while (precio_tonelada[i] <= 0);
+    // 2. Total general y mes de mayor produccion (suma por columnas)
+    float total = 0, mayor = -1;
+    int mes = 0;
+    for (int j = 0; j < MESES; j++) {
+        float suma = 0;
+        for (int i = 0; i < PARCELAS; i++) suma += M[i][j];
+        total += suma;
+        if (suma > mayor) { mayor = suma; mes = j; }
+    }
+    printf("Produccion total: %.2f toneladas\n", total);
+    printf("Mes de mayor produccion: %d (%.2f toneladas)\n", mes, mayor);
+    // 3. Subprograma
+    calcular_ingresos_parcelas(M, precio_tonelada, ingresos);
+    // 4. Tablas
+    printf("\n%-8s%10s%10s%10s%10s%10s%10s\n", "Parcela", "Ene", "Feb", "Mar", "Abr", "May", "Jun");
+    for (int i = 0; i < PARCELAS; i++) {
+        printf("%-8d", i);
+        for (int j = 0; j < MESES; j++) printf("%10.2f", M[i][j]);
+        printf("\n");
+    }
+    printf("\n%-8s%16s\n", "Parcela", "Ingreso");
+    for (int i = 0; i < PARCELAS; i++) printf("%-8d%16.2f\n", i, ingresos[i]);
+    return 0;
+}`),
+tema('Tema II · Control de stock', 'Una empresa comercial necesita controlar el stock de sus productos en depósito con un arreglo de registros <code>struct Producto</code>.<br><br><b>1. Registro <code>Producto</code>:</b> <code>codigo</code> (int, identificador único), <code>nombre</code> (cadena de char; en los casos de prueba, una sola palabra), <code>precio_unitario</code> (float, en guaraníes, &gt; 0), <code>stock_actual</code> (int, &gt;= 0) y <code>stock_minimo</code> (int, &gt;= 0).<br><b>2. Carga:</b> leé N (1 &lt;= N &lt;= 50) y luego los datos de cada producto en ese orden. Si un valor no es válido, volvé a leer solo ese valor.<br><b>3. Función de reposición:</b> recibe el vector y retorna (int) la cantidad de productos a reponer (<code>stock_actual &lt; stock_minimo</code>). El dinero total necesario lo devuelve por un parámetro puntero. Monto del producto i = (<code>stock_minimo</code> − <code>stock_actual</code>) × <code>precio_unitario</code>. Imprimí <code>Productos a reponer: 2</code> y <code>Monto total de reposicion: 95000.00</code>.<br><b>4. Subprograma de mayor valorización:</b> busca el producto con mayor <code>stock_actual</code> × <code>precio_unitario</code> (si hay empate, el primero) e imprime <code>Codigo: 102</code>, <code>Nombre: Arroz</code> y <code>Valor total: 320000.00</code>, uno por línea.',
+ [T('0 51 4\n101 Yerba 0 15000 5 10\n102 Arroz 8000 -2 40 20\n103 Aceite 10000 3 -1 5\n104 Azucar 6500 12 12', 'Productos a reponer: 2', 'Monto total de reposicion: 95000.00', 'Codigo: 102', 'Nombre: Arroz', 'Valor total: 320000.00'),
+  T('2\n7 Lapiz 1500.5 10 2\n8 Goma 15005 1 0', 'Productos a reponer: 0', 'Monto total de reposicion: 0.00', 'Codigo: 7', 'Nombre: Lapiz', 'Valor total: 15005.00')],
+R`#include <stdio.h>
+#define MAX 50
+struct Producto {
+    int codigo;
+    char nombre[50];
+    float precio_unitario;
+    int stock_actual;
+    int stock_minimo;
+};
+// Retorna 1 si el codigo ya esta entre los primeros n productos
+int existe(struct Producto V[], int n, int codigo) {
+    for (int i = 0; i < n; i++)
+        if (V[i].codigo == codigo) return 1;
+    return 0;
+}
+// Retorna cuantos productos hay que reponer y deja el dinero total en *monto
+int calcular_reposicion(struct Producto V[], int n, float *monto) {
+    int cantidad = 0;
+    *monto = 0;
+    for (int i = 0; i < n; i++)
+        if (V[i].stock_actual < V[i].stock_minimo) {
+            *monto += (V[i].stock_minimo - V[i].stock_actual) * V[i].precio_unitario;
+            cantidad++;
+        }
+    return cantidad;
+}
+// Busca e imprime el producto con mayor stock_actual * precio_unitario
+void mostrar_mayor_valorizacion(struct Producto V[], int n) {
+    int pos = 0;
+    float mayor = V[0].stock_actual * V[0].precio_unitario;
+    for (int i = 1; i < n; i++) {
+        float valor = V[i].stock_actual * V[i].precio_unitario;
+        if (valor > mayor) { mayor = valor; pos = i; }
+    }
+    printf("Codigo: %d\n", V[pos].codigo);
+    printf("Nombre: %s\n", V[pos].nombre);
+    printf("Valor total: %.2f\n", mayor);
+}
+int main() {
+    struct Producto V[MAX];
+    int n;
+    float monto;
+    do { scanf("%d", &n); } while (n < 1 || n > MAX);
+    for (int i = 0; i < n; i++) {
+        do { scanf("%d", &V[i].codigo); } while (existe(V, i, V[i].codigo));
+        scanf("%49s", V[i].nombre);
+        do { scanf("%f", &V[i].precio_unitario); } while (V[i].precio_unitario <= 0);
+        do { scanf("%d", &V[i].stock_actual); } while (V[i].stock_actual < 0);
+        do { scanf("%d", &V[i].stock_minimo); } while (V[i].stock_minimo < 0);
+    }
+    int cantidad = calcular_reposicion(V, n, &monto);
+    printf("Productos a reponer: %d\n", cantidad);
+    printf("Monto total de reposicion: %.2f\n", monto);
+    mostrar_mayor_valorizacion(V, n);
+    return 0;
+}`)]);
+
 exam('f24', '2º final 2024 y 2022, en C', 'Balance comercial (2024) y acta de examen (2022).', [
 tema('Tema I · Balance comercial', 'Leé n (2..10) y la matriz de comercio n×n. Balance de la ciudad i = suma de su fila − suma de su columna. Imprimí <code>Ciudad 1: 4</code> por cada una y <code>Mejor balance: 1 3</code> (todas las empatadas).',
  [T('3 0 10 5 7 0 3 4 8 0', 'Ciudad 1: 4', 'Ciudad 2: -8', 'Ciudad 3: 4', 'Mejor balance: 1 3')],
