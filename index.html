@@ -1,0 +1,3390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuaderno de C</title>
+<style>
+:root{--bg:#f6f3ea;--card:#fffdf7;--ink:#1f2421;--muted:#65706a;--line:#ddd6c4;--acc:#0f7b5f;--acc-ink:#fff;--hot:#ffe08a;--bad:#c0392b;--warn:#a86a00;--code:#17211e;--code-ink:#d9f2e6;
+--mono:"Cascadia Code","Cascadia Mono",Consolas,"Courier New",monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101513;--card:#18201d;--ink:#e8eee9;--muted:#98a89f;--line:#2c3a34;--acc:#4fd1a5;--acc-ink:#08140f;--hot:#6b5200;--bad:#ff8a7a;--warn:#f0b64c;--code:#0a0f0d}}
+:root[data-theme=dark]{--bg:#101513;--card:#18201d;--ink:#e8eee9;--muted:#98a89f;--line:#2c3a34;--acc:#4fd1a5;--acc-ink:#08140f;--hot:#6b5200;--bad:#ff8a7a;--warn:#f0b64c;--code:#0a0f0d}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+a{color:var(--acc)}
+h1{font-size:1.7rem;margin:.4em 0 .2em;line-height:1.25}h3{margin:1.2em 0 .4em}h4{margin:.9em 0 .3em;font-size:.95rem}
+.lead{font-size:1.05rem}.muted{color:var(--muted);font-size:.9rem}
+code,pre,textarea.io{font-family:var(--mono)}
+code{background:color-mix(in srgb,var(--acc) 12%,transparent);padding:0 .3em;border-radius:4px;font-size:.92em}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;max-width:1200px;margin:auto;padding:8px 16px}
+.logo{font:700 1.05rem var(--mono);text-decoration:none;color:var(--ink)}.logo span{color:var(--acc)}
+#nav{display:flex;gap:4px;flex-wrap:wrap}
+#nav a,.tabs a{text-decoration:none;color:var(--ink);padding:5px 12px;border-radius:20px}
+#nav a.on,.tabs a.on{background:var(--acc);color:var(--acc-ink)}
+.right{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:.9rem}
+.xp{height:3px;background:var(--line)}.xp i{display:block;height:100%;background:var(--acc);transition:width .4s}
+main{max-width:1200px;margin:auto;padding:16px}
+.btn{display:inline-block;font:inherit;border:1px solid var(--acc);background:var(--card);color:var(--ink);padding:6px 14px;border-radius:8px;cursor:pointer;text-decoration:none}
+.btn.main{background:var(--acc);color:var(--acc-ink);font-weight:600}.btn.ghost{border-color:var(--line)}
+.btn.big{font-size:1.15rem;padding:12px 22px}.btn.small{font-size:.85rem;padding:2px 10px}
+.btn:hover{filter:brightness(1.08)}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+select,input[type=number]{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 8px;max-width:100%}
+input[type=number]{width:7em}
+.row,.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.controls input[type=range]{flex:1;min-width:120px;accent-color:var(--acc)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
+.cards .card{margin:0}.card h3{margin-top:.2em}.card.urgent{border-color:var(--warn)}
+.mission{display:block;padding:5px 0;text-decoration:none;color:var(--ink)}.mission.ok{color:var(--muted)}
+progress{width:100%;accent-color:var(--acc)}
+.badges{display:flex;flex-wrap:wrap;gap:8px}.badge{border:1px dashed var(--line);border-radius:20px;padding:3px 12px;opacity:.5}.badge.on{opacity:1;border:1px solid var(--acc)}
+.split{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;align-items:start}
+.side{position:sticky;top:70px;max-height:calc(100vh - 90px);overflow:auto;font-size:.92rem}
+.side a{display:block;padding:4px 8px;border-radius:6px;text-decoration:none;color:var(--ink)}.side a.on{background:var(--acc);color:var(--acc-ink)}
+.side h4{color:var(--muted)}
+.prose{max-width:75ch}
+table{border-collapse:collapse;display:block;overflow-x:auto;margin:10px 0}td,th{border:1px solid var(--line);padding:4px 10px;text-align:left}th{background:var(--card)}
+pre{margin:6px 0}
+pre.code,pre.term{background:var(--code);color:var(--code-ink);padding:10px 14px;border-radius:8px;overflow-x:auto;font-size:.88rem;line-height:1.45}
+pre.term{white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto}
+.codeacts{text-align:right;margin:-2px 0 12px}
+.box{border-left:4px solid var(--acc);background:var(--card);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+.box.warn{border-color:var(--warn)}.box.bad{border-color:var(--bad)}
+.editor{display:flex;background:var(--code);border-radius:8px;overflow:hidden;font:14px/1.5 var(--mono)}
+.editor .nums{margin:0;padding:10px 8px;color:#6f8a80;text-align:right;font:inherit;user-select:none}
+.editor textarea{flex:1;min-width:0;background:transparent;color:var(--code-ink);border:0;resize:none;padding:10px;font:inherit;white-space:pre;overflow-x:auto;overflow-y:hidden;caret-color:#fff}
+textarea.io{display:block;width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.lbl{display:block;font-size:.9rem;color:var(--muted);margin:8px 0}
+.case{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:6px 0}.case.no{border-color:var(--bad)}
+summary{cursor:pointer}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.stage[hidden],.controls[hidden]{display:none}
+.codeview{position:relative;background:var(--code);color:var(--code-ink);border-radius:8px;padding:8px 0;font:13.5px/1.55 var(--mono);overflow:auto;max-height:75vh}
+.ln{white-space:pre;padding-right:10px;min-width:max-content}.ln span{display:inline-block;width:3em;text-align:right;margin-right:12px;color:#6f8a80}
+.ln.cur{background:#7a5c00;color:#fff}
+.frame{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:8px}.frame.top{border:2px solid var(--acc)}
+.var{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:3px 4px;border-radius:6px;font-family:var(--mono);font-size:.9rem}.var.changed{background:var(--hot)}
+.vname small{color:var(--muted)}
+.val{border:1px solid var(--line);background:var(--bg);padding:0 10px;border-radius:5px}
+.cells{display:flex;flex-wrap:wrap;gap:2px}
+.cell{min-width:30px;border:1px solid var(--line);background:var(--bg);border-radius:4px;text-align:center;padding:1px 4px}.cell small{display:block;color:var(--muted);font-size:.7rem}.cell.hot{border-color:var(--warn);background:var(--hot)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:62px}.bars i{width:30px;background:var(--acc);border-radius:3px 3px 0 0;transition:height .2s}.bars i.hot{background:var(--warn)}
+.tree{overflow-x:auto;padding-bottom:10px}
+.tree ul{list-style:none;padding-left:22px;border-left:1px dashed var(--line);margin:4px 0}
+.tree>ul{border:0;padding:0}
+.call{display:inline-block;font-family:var(--mono);border:2px solid var(--line);border-radius:8px;padding:0 10px;margin:2px 0;background:var(--card);white-space:nowrap}
+.call.active{border-color:#3b82f6}.call.done{border-color:var(--acc)}.call em{font-style:normal;color:var(--muted)}
+.tree li.pending{opacity:.2}
+.hanoi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:640px}
+.peg{height:220px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;border-bottom:5px solid var(--ink);position:relative;margin-bottom:24px}
+.peg::before{content:"";position:absolute;bottom:0;width:6px;height:200px;background:var(--line)}
+.peg i{position:relative;height:22px;background:var(--acc);color:var(--acc-ink);border-radius:6px;text-align:center;font-style:normal;font-size:.8rem;line-height:22px}
+.peg b{position:absolute;bottom:-30px}
+.opts{display:grid;gap:8px;max-width:640px}
+.opt{font:15px var(--mono);text-align:left;padding:9px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
+.opt.good{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--card))}.opt.badopt{border:2px solid var(--bad)}
+.flash{max-width:640px;min-height:220px;text-align:center}
+.checkline{display:block}
+.clock{font:700 1.4rem var(--mono)}
+#toasts{position:fixed;right:12px;bottom:12px;display:grid;gap:6px;z-index:20}
+.toast{background:var(--ink);color:var(--bg);padding:6px 14px;border-radius:8px}
+#focus{position:fixed;left:12px;bottom:12px;z-index:20}
+.confetti{position:fixed;top:-10px;width:8px;height:12px;z-index:30;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media (max-width:800px){.split,.stage{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:190px;border:1px solid var(--line);border-radius:8px;padding:6px}.codeview{max-height:40vh}}
+
+/* ===== animaciones (se apagan si el sistema pide menos movimiento) ===== */
+@media (prefers-reduced-motion:no-preference){
+@keyframes subir{from{opacity:0;transform:translateY(14px)}}
+@keyframes aparecer{from{opacity:0}}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.08)}}
+@keyframes entrar{from{opacity:0;transform:translateX(40px)}}
+@keyframes temblor{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes latido{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--acc) 0%,transparent)}0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 45%,transparent)}}
+@keyframes parpadeo{50%{opacity:.15}}
+@keyframes caer{from{transform:translateY(-90px);opacity:.3}}
+@keyframes brillo{to{background-position:-200% 0}}
+
+/* entrada de cada pantalla, en cascada */
+main>*{animation:subir .45s ease backwards}
+main>:nth-child(2){animation-delay:.06s}main>:nth-child(3){animation-delay:.12s}main>:nth-child(4){animation-delay:.18s}main>:nth-child(n+5){animation-delay:.24s}
+.cards>*{animation:subir .5s ease backwards}.cards>:nth-child(2){animation-delay:.1s}.cards>:nth-child(3){animation-delay:.2s}.cards>:nth-child(n+4){animation-delay:.3s}
+.badge{animation:pop .4s ease backwards}.badge:nth-child(2n){animation-delay:.08s}.badge:nth-child(3n){animation-delay:.16s}
+
+/* respuesta al mouse */
+.btn,.opt{transition:transform .15s,box-shadow .2s,filter .2s,background-color .2s}
+.btn:hover,.opt:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 6px 14px rgb(0 0 0/.18)}
+.btn:active,.opt:not(:disabled):active{transform:scale(.96)}
+.card{transition:transform .2s,box-shadow .2s,border-color .2s}
+.cards .card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgb(0 0 0/.18);border-color:var(--acc)}
+#nav a,.tabs a,.side a{transition:background-color .25s,color .25s,padding-left .2s}
+.side a:hover{padding-left:14px}
+.mission{transition:transform .2s}.mission:hover{transform:translateX(6px)}
+.badge.on:hover{animation:pop .4s}
+.editor{transition:box-shadow .25s}.editor:focus-within{box-shadow:0 0 0 2px var(--acc)}
+
+/* detalles con vida */
+.logo span{animation:parpadeo 1.3s steps(1) infinite}
+.btn.main.big{animation:latido 2s infinite}
+.card.urgent h3{display:inline-block;animation:pop .6s .5s}
+.xp i{background:linear-gradient(90deg,var(--acc),#7dd3fc,var(--acc));background-size:200% 100%;animation:brillo 3s linear infinite;transition:width .8s cubic-bezier(.3,1.6,.5,1)}
+.toast{animation:entrar .35s ease}
+
+/* correcciones, test y tarjetas */
+.results>*,details[open]>:not(summary){animation:subir .3s ease backwards}
+.case.ok{animation:pop .4s}.case.no,.box.bad{animation:temblor .4s}
+.opts .opt{animation:subir .3s ease backwards}.opts .opt:nth-child(2){animation-delay:.07s}.opts .opt:nth-child(3){animation-delay:.14s}.opts .opt:nth-child(4){animation-delay:.21s}
+.opts .opt.good{animation:pop .4s}.opts .opt.badopt{animation:temblor .4s}
+.flash{animation:subir .35s ease}.flash>div:not([hidden]){animation:pop .35s}
+
+/* laboratorio */
+.var.changed,.cell.hot{animation:pop .35s}
+.var,.frame{transition:background-color .3s,border-color .3s}
+.frame.top{animation:aparecer .25s}
+.ln{transition:background-color .2s}
+.tree li:not(.pending)>.call{animation:pop .35s}
+.tree li{transition:opacity .3s}
+.peg i.drop{animation:caer .35s cubic-bezier(.4,1.5,.6,1)}
+}
+
+/* ===== ordenamientos animados ===== */
+.vals{font:inherit;font-family:var(--mono);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 8px;width:min(22em,70vw)}
+.sortmsg{font-size:1.15rem;font-weight:600;min-height:3.4em;margin:6px 0}
+.sortstage{position:relative;height:250px;max-width:760px;margin:30px 0 34px;--h:100%}
+.sortstage.two{height:400px;--h:50%}
+.item{position:absolute;top:0;height:var(--h);padding:0 3px;z-index:1}
+.item .bar{position:absolute;left:3px;right:3px;bottom:0;background:#5b8def;border-radius:8px 8px 3px 3px;display:flex;justify-content:center;align-items:flex-start;color:#fff;font:700 clamp(11px,2.4vw,17px) var(--mono);padding-top:2px}
+.item.cmp .bar{background:#e9a100;box-shadow:0 0 0 3px #ffd766}
+.item.swap{z-index:3}.item.swap .bar{background:#e4572e}
+.item.key{z-index:2}.item.key .bar{background:#9b5de5;box-shadow:0 0 0 3px #d4b5ff}
+.item.ok .bar{background:#1c9c74}
+.item.off .bar{opacity:.22}
+.slotlbl{position:absolute;bottom:-26px;text-align:center;font:600 12px var(--mono);color:var(--muted);border-top:2px solid var(--line);white-space:nowrap}
+.codeview.mini{max-width:760px}
+.codeview.mini .ln{min-width:0;white-space:pre-wrap}
+.cells{row-gap:18px}
+.cell{position:relative}
+.ptr{position:absolute;left:50%;top:100%;transform:translateX(-50%);font:700 .68rem var(--mono);font-style:normal;color:var(--warn);white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){
+.item{transition:left .4s cubic-bezier(.45,0,.25,1),top .4s cubic-bezier(.45,0,.25,1)}
+.item .bar{transition:background-color .2s,box-shadow .2s,opacity .3s}
+.item.arc-up .bar{animation:arcoArriba .42s ease-in-out}
+.item.arc-down .bar{animation:arcoAbajo .42s ease-in-out}
+.item.cmp .bar{animation:saltito .35s ease}
+.sortstage .item.ok .bar{animation:saltito .35s ease}
+@keyframes arcoArriba{50%{transform:translateY(-34px) scale(1.08)}}
+@keyframes arcoAbajo{50%{transform:translateY(14px) scale(.94)}}
+@keyframes saltito{50%{transform:translateY(-9px)}}
+.cell.hot.fly{animation:volar .45s ease-in-out;z-index:2}
+@keyframes volar{from{transform:translate(var(--dx),0)}50%{transform:translate(calc(var(--dx)/2),-22px) scale(1.12)}}
+}
+
+.labtabs{border-bottom:2px solid var(--line);padding-bottom:10px}
+.labtabs a{border:1px solid var(--line);font-size:.92rem}
+.subtabs a{font-size:.9rem;border-radius:8px}
+
+/* aporte voluntario al pie de cada pestaña */
+#aporte{max-width:1200px;margin:24px auto 0;padding:0 16px 72px}
+#aporte>div{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+#aporte p{margin:0;flex:1 1 320px;max-width:75ch}
+#aporte .alias{font:700 1.05rem var(--mono);user-select:all}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="logo" href="#inicio">Cuaderno de <span>C;</span></a>
+    <nav id="nav">
+      <a href="#inicio">Inicio</a>
+      <a href="#teoria">Teoría</a>
+      <a href="#practica">Práctica</a>
+      <a href="#lab">Laboratorio</a>
+      <a href="#simulacros">Simulacros</a>
+    </nav>
+    <div class="right">
+      <span id="hud"></span>
+      <button class="btn small ghost" id="pomo" title="Bloque de enfoque de 25 minutos">⏳ 25</button>
+      <button class="btn small ghost" id="theme" title="Claro / oscuro" aria-label="Cambiar tema">🌓</button>
+    </div>
+  </div>
+  <div class="xp"><i id="xpbar"></i></div>
+</header>
+<main id="main"></main>
+<footer id="aporte">
+  <div>
+    <p><span id="aporte-txt"></span> Podés donar por transferencia al alias <span class="alias">6174746</span>.</p>
+    <button class="btn small" id="aporte-copiar">Copiar alias</button>
+  </div>
+</footer>
+<div id="toasts" aria-live="polite"></div>
+<button class="btn main" id="focus" hidden></button>
+<script>
+'use strict';
+/* Mini intérprete de C (subconjunto del curso) escrito para este cuaderno.
+   runC(código, {stdin, files, trace, tree, maxSteps}) -> {out, error, warnings, files, steps, tree, exit} */
+(function (root) {
+
+class CError extends Error { constructor(msg, line) { super(msg); this.line = line; } }
+class CExit { constructor(code) { this.code = code; } }
+
+/* ---------- tipos ---------- */
+const T = k => ({ k });
+const INT = T('int'), CHAR = T('char'), DOUBLE = T('double'), FLOAT = T('float'), VOID = T('void'), LONG = T('long'), FILET = T('file');
+const PTR = to => ({ k: 'ptr', to });
+const ARR = (of, len) => ({ k: 'arr', of, len });
+const cells = t => t.k === 'arr' ? t.len * cells(t.of) : t.k === 'struct' ? t.size : 1;
+const bytes = t => t.k === 'arr' ? t.len * bytes(t.of) : t.k === 'struct' ? t.fields.reduce((a, f) => a + bytes(f.type), 0)
+  : t.k === 'char' ? 1 : t.k === 'double' || t.k === 'll' || t.k === 'ptr' ? 8 : t.k === 'short' ? 2 : 4;
+const tname = t => t.k === 'ptr' ? tname(t.to) + '*' : t.k === 'arr' ? tname(t.of) + '[' + t.len + ']'
+  : t.k === 'struct' ? (t.name || 'struct') : t.k === 'file' ? 'FILE' : t.k === 'll' ? 'long long' : t.k;
+const isFloat = t => t.k === 'double' || t.k === 'float';
+
+/* ---------- tokenizador y preprocesador ---------- */
+const ESC = { n: '\n', t: '\t', r: '\r', '0': '\0', '\\': '\\', "'": "'", '"': '"' };
+const PUNCT = ['...', '<<=', '>>=', '->', '++', '--', '<<', '>>', '<=', '>=', '==', '!=', '&&', '||', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=',
+  '+', '-', '*', '/', '%', '=', '<', '>', '!', '&', '|', '^', '~', '?', ':', ';', ',', '.', '(', ')', '[', ']', '{', '}'];
+
+function lex(src, line0) {
+  const out = []; let i = 0, line = line0 || 1;
+  const push = (k, v) => out.push({ k, v, line });
+  while (i < src.length) {
+    const c = src[i];
+    if (c === '\n') { line++; i++; continue; }
+    if (/\s/.test(c)) { i++; continue; }
+    if (/[A-Za-z_]/.test(c)) { let j = i + 1; while (/\w/.test(src[j] || '')) j++; push('id', src.slice(i, j)); i = j; continue; }
+    if (/\d/.test(c) || (c === '.' && /\d/.test(src[i + 1] || ''))) {
+      const m = /^(0[xX][0-9a-fA-F]+|(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?)([uUlLfF]*)/.exec(src.slice(i));
+      push('num', Number(m[1])); out[out.length - 1].flt = !/^0[xX]/.test(m[1]) && /[.eE]|[fF]/.test(m[0]); i += m[0].length; continue;
+    }
+    if (c === '"' || c === "'") {
+      let j = i + 1, s = '';
+      while (j < src.length && src[j] !== c) {
+        if (src[j] === '\n') throw new CError('Falta cerrar las comillas ' + c, line);
+        if (src[j] === '\\') { const e = src[j + 1]; s += e in ESC ? ESC[e] : e; j += 2; } else s += src[j++];
+      }
+      if (j >= src.length) throw new CError('Falta cerrar las comillas ' + c, line);
+      if (c === "'") { if (s.length !== 1) throw new CError("Entre comillas simples va UN solo carácter. Para texto usá comillas dobles.", line); push('chr', s.charCodeAt(0)); }
+      else push('str', s);
+      i = j + 1; continue;
+    }
+    const p = PUNCT.find(p => src.startsWith(p, i));
+    if (!p) throw new CError('Carácter inesperado: ' + c, line);
+    push('p', p); i += p.length;
+  }
+  return out;
+}
+
+function preprocess(src) {
+  src = src.replace(/\r/g, '').replace(/("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,
+    (m, str) => str ? str : ' ' + m.replace(/[^\n]/g, ''));
+  const defs = {};
+  const lines = src.split('\n').map((l, i) => {
+    if (!/^\s*#/.test(l)) return l;
+    const m = /^\s*#\s*define\s+(\w+)(\(?)\s*(.*)$/.exec(l);
+    if (m) { if (m[2] === '(' && l.includes(m[1] + '(')) throw new CError('Este simulador no admite macros con parámetros: usá una función.', i + 1); defs[m[1]] = lex(m[2] + m[3], i + 1); }
+    return '';
+  });
+  const out = [];
+  const expand = (tk, seen) => {
+    if (tk.k === 'id' && Object.prototype.hasOwnProperty.call(defs, tk.v) && !seen.has(tk.v)) {
+      const s = new Set(seen).add(tk.v);
+      defs[tk.v].forEach(d => expand(Object.assign({}, d, { line: tk.line }), s));
+    } else out.push(tk);
+  };
+  lex(lines.join('\n')).forEach(t => expand(t, new Set()));
+  return out;
+}
+
+/* ---------- parser ---------- */
+const BASE = new Set(['int', 'char', 'float', 'double', 'void', 'long', 'short', 'unsigned', 'signed', 'const', 'static', 'struct', 'FILE', 'size_t', 'extern', 'bool', '_Bool']);
+const PREC = { '||': 1, '&&': 2, '|': 3, '^': 4, '&': 5, '==': 6, '!=': 6, '<': 7, '>': 7, '<=': 7, '>=': 7, '<<': 8, '>>': 8, '+': 9, '-': 9, '*': 10, '/': 10, '%': 10 };
+
+function parse(toks) {
+  let p = 0;
+  const structs = {}, typedefs = {}, funcs = {}, globals = [], consts = {};
+  const peek = (n = 0) => toks[p + n] || { k: 'eof', v: 'el final', line: toks.length ? toks[toks.length - 1].line : 1 };
+  const is = (v, n = 0) => { const t = peek(n); return (t.k === 'p' || t.k === 'id') && t.v === v; };
+  const eat = v => is(v) ? (p++, true) : false;
+  const need = v => {
+    if (!eat(v)) {
+      const prev = toks[p - 1] || peek();
+      throw new CError("Se esperaba '" + v + "' antes de '" + peek().v + "'", v === ';' ? prev.line : peek().line);
+    }
+  };
+  const ident = () => { const t = peek(); if (t.k !== 'id') throw new CError("Se esperaba un nombre y apareció '" + t.v + "'", t.line); p++; return t.v; };
+  const isType = (n = 0) => { const t = peek(n); return t.k === 'id' && (BASE.has(t.v) || t.v in typedefs); };
+
+  function baseType() {
+    let t = null, longs = 0, uns = false;
+    for (;;) {
+      if (eat('const') || eat('static') || eat('extern') || eat('signed')) continue;
+      if (eat('unsigned')) { uns = true; continue; }
+      if (eat('long')) { longs++; continue; }
+      if (eat('short')) { t = t || T('short'); continue; }
+      if (eat('int')) { t = t || INT; continue; }
+      if (eat('char')) { t = CHAR; continue; }
+      if (eat('float')) { t = FLOAT; continue; }
+      if (eat('double')) { t = DOUBLE; continue; }
+      if (eat('void')) { t = VOID; continue; }
+      if (eat('bool') || eat('_Bool')) { t = INT; continue; }
+      if (eat('size_t')) { t = INT; continue; }
+      if (eat('FILE')) { t = FILET; continue; }
+      if (eat('struct')) { t = structType(); continue; }
+      if (!t && !longs && !uns && peek().k === 'id' && peek().v in typedefs) { t = typedefs[ident()]; continue; }
+      break;
+    }
+    if (longs && t !== DOUBLE) t = longs > 1 ? T('ll') : LONG;
+    if (!t) t = INT;
+    if (uns && t.k === 'int') t = T('uint');
+    return t;
+  }
+  function structType() {
+    let name = peek().k === 'id' && !is('{') ? ident() : null;
+    if (is('{')) {
+      p++;
+      const st = (name && structs[name]) || { k: 'struct', name: name, fields: [], size: 0 };
+      if (name) structs[name] = st;
+      while (!eat('}')) {
+        const bt = baseType();
+        do { const d = declarator(bt); st.fields.push({ name: d.name, type: d.type, off: st.size }); st.size += cells(d.type); } while (eat(','));
+        need(';');
+      }
+      return st;
+    }
+    if (!structs[name]) structs[name] = { k: 'struct', name, fields: [], size: 0 };
+    return structs[name];
+  }
+  function declarator(bt, noName) {
+    let t = bt;
+    while (eat('*')) { t = PTR(t); eat('const'); }
+    const line = peek().line;
+    const name = noName && peek().k !== 'id' ? '' : ident();
+    const dims = [];
+    while (eat('[')) { dims.push(is(']') ? null : ternary()); need(']'); }
+    const lens = dims.map(d => d === null ? -1 : constEval(d));
+    for (let i = lens.length - 1; i >= 0; i--) t = ARR(t, lens[i]);
+    return { name, type: t, line, dimExpr: dims };
+  }
+  function constEval(n) {
+    if (n.op === 'num') return n.v;
+    if (n.op === 'bin') { const a = constEval(n.a), b = constEval(n.b); return Math.trunc({ '+': a + b, '-': a - b, '*': a * b, '/': a / b }[n.o]); }
+    if (n.op === 'sizeofT') return bytes(n.type);
+    if (n.op === 'var' && n.name in consts) return consts[n.name];
+    throw new CError('El tamaño de un arreglo debe ser una constante (usá #define N 10).', n.line);
+  }
+
+  /* expresiones */
+  function expr() { let e = assign(); while (is(',')) { const l = peek().line; p++; e = { op: 'comma', a: e, b: assign(), line: l }; } return e; }
+  function assign() {
+    const l = ternary(), t = peek();
+    if (t.k === 'p' && ['=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>='].includes(t.v)) {
+      p++; return { op: 'assign', o: t.v.slice(0, -1), a: l, b: assign(), line: t.line };
+    }
+    return l;
+  }
+  function ternary() {
+    const c = binary(1);
+    if (is('?')) { const line = peek().line; p++; const a = expr(); need(':'); return { op: 'cond', c, a, b: ternary(), line }; }
+    return c;
+  }
+  function binary(min) {
+    let l = unary();
+    for (;;) {
+      const t = peek(), pr = t.k === 'p' ? PREC[t.v] : undefined;
+      if (!pr || pr < min) return l;
+      p++; l = { op: t.v === '&&' || t.v === '||' ? 'logic' : 'bin', o: t.v, a: l, b: binary(pr + 1), line: t.line };
+    }
+  }
+  function unary() {
+    const t = peek(), line = t.line;
+    if (eat('++')) return { op: 'pre', d: 1, a: unary(), line };
+    if (eat('--')) return { op: 'pre', d: -1, a: unary(), line };
+    if (eat('-')) return { op: 'neg', a: unary(), line };
+    if (eat('+')) return unary();
+    if (eat('!')) return { op: 'not', a: unary(), line };
+    if (eat('~')) return { op: 'inv', a: unary(), line };
+    if (eat('*')) return { op: 'deref', a: unary(), line };
+    if (eat('&')) return { op: 'addr', a: unary(), line };
+    if (eat('sizeof')) {
+      if (is('(') && isType(1)) { p++; const ty = abstractType(); need(')'); return { op: 'sizeofT', type: ty, line }; }
+      return { op: 'sizeofE', a: unary(), line };
+    }
+    if (is('(') && isType(1)) { p++; const ty = abstractType(); need(')'); return { op: 'cast', type: ty, a: unary(), line }; }
+    return postfix();
+  }
+  function abstractType() { let t = baseType(); while (eat('*')) t = PTR(t); return t; }
+  function postfix() {
+    let e = primary();
+    for (;;) {
+      const line = peek().line;
+      if (eat('[')) { e = { op: 'index', a: e, i: expr(), line }; need(']'); }
+      else if (eat('(')) {
+        const args = [];
+        if (!is(')')) do args.push(assign()); while (eat(','));
+        need(')');
+        if (e.op !== 'var') throw new CError('Solo se puede llamar a funciones por su nombre.', line);
+        e = { op: 'call', name: e.name, args, line };
+      }
+      else if (eat('.')) e = { op: 'member', a: e, f: ident(), line };
+      else if (eat('->')) e = { op: 'member', a: { op: 'deref', a: e, line }, f: ident(), line };
+      else if (eat('++')) e = { op: 'post', d: 1, a: e, line };
+      else if (eat('--')) e = { op: 'post', d: -1, a: e, line };
+      else return e;
+    }
+  }
+  function primary() {
+    const t = peek(); p++;
+    if (t.k === 'num') return { op: 'num', v: t.v, flt: t.flt, line: t.line };
+    if (t.k === 'chr') return { op: 'num', v: t.v, line: t.line };
+    if (t.k === 'str') { let s = t.v; while (peek().k === 'str') s += toks[p++].v; return { op: 'str', v: s, line: t.line }; }
+    if (t.k === 'id') return { op: 'var', name: t.v, line: t.line };
+    if (t.v === '(') { const e = expr(); need(')'); return e; }
+    p--; throw new CError("No esperaba '" + t.v + "' acá", t.line);
+  }
+
+  /* sentencias */
+  function initializer() {
+    if (!eat('{')) return assign();
+    const items = [];
+    while (!eat('}')) {
+      let field = null;
+      if (eat('.')) { field = ident(); need('='); }
+      items.push({ field, v: initializer() });
+      if (!eat(',')) { need('}'); break; }
+    }
+    return { op: 'list', items, line: peek().line };
+  }
+  function declaration(bt, first) {
+    const decls = [];
+    let d = first || declarator(bt);
+    for (;;) {
+      if (eat('=')) d.init = initializer();
+      if (d.type.k === 'arr' && d.type.len === -1) {
+        if (!d.init) throw new CError("El arreglo '" + d.name + "' necesita tamaño o valores iniciales.", d.line);
+        d.type = ARR(d.type.of, d.init.op === 'str' ? d.init.v.length + 1 : d.init.items.length);
+      }
+      decls.push(d);
+      if (!eat(',')) break;
+      d = declarator(bt);
+    }
+    need(';');
+    return decls;
+  }
+  function statement() {
+    const t = peek(), line = t.line;
+    if (is('{')) return block();
+    if (eat(';')) return { s: 'empty', line };
+    if (eat('typedef')) { typedefDecl(); return { s: 'empty', line }; }
+    if (is('struct') && (is('{', 1) || is('{', 2))) { const bt = baseType(); if (eat(';')) return { s: 'empty', line }; return { s: 'decl', decls: declaration(bt), line }; }
+    if (isType()) { const isStatic = is('static'); const bt = baseType(); return { s: 'decl', decls: declaration(bt), isStatic, line }; }
+    if (eat('if')) { need('('); const c = expr(); need(')'); const a = statement(); const b = eat('else') ? statement() : null; return { s: 'if', c, a, b, line }; }
+    if (eat('while')) { need('('); const c = expr(); need(')'); return { s: 'while', c, body: statement(), line }; }
+    if (eat('do')) { const body = statement(); const wl = peek().line; need('while'); need('('); const c = expr(); need(')'); need(';'); return { s: 'do', c, body, line, wl }; }
+    if (eat('for')) {
+      need('(');
+      let init = null;
+      if (isType()) init = { s: 'decl', decls: declaration(baseType()), line };
+      else { if (!is(';')) init = { s: 'expr', e: expr(), line }; need(';'); }
+      const c = is(';') ? null : expr(); need(';');
+      const step = is(')') ? null : expr(); need(')');
+      return { s: 'for', init, c, step, body: statement(), line };
+    }
+    if (eat('switch')) {
+      need('('); const c = expr(); need(')'); need('{');
+      const body = [], labels = [];
+      while (!eat('}')) {
+        if (eat('case')) { labels.push({ v: ternary(), at: body.length }); need(':'); }
+        else if (eat('default')) { labels.push({ v: null, at: body.length }); need(':'); }
+        else body.push(statement());
+        if (peek().k === 'eof') need('}');
+      }
+      return { s: 'switch', c, body, labels, line };
+    }
+    if (eat('return')) { const e = is(';') ? null : expr(); need(';'); return { s: 'return', e, line }; }
+    if (eat('break')) { need(';'); return { s: 'break', line }; }
+    if (eat('continue')) { need(';'); return { s: 'continue', line }; }
+    if (is('else')) throw new CError("Hay un 'else' sin su 'if'. Revisá las llaves o un ';' de más después del if.", line);
+    const e = expr(); need(';'); return { s: 'expr', e, line };
+  }
+  function block() {
+    const line = peek().line; need('{');
+    const body = [];
+    while (!eat('}')) { if (peek().k === 'eof') throw new CError("Falta cerrar una llave '}'", line); body.push(statement()); }
+    return { s: 'block', body, line };
+  }
+  function typedefDecl() {
+    const bt = baseType();
+    do { const d = declarator(bt); typedefs[d.name] = d.type; if (d.type.k === 'struct' && !d.type.name) d.type.name = d.name; } while (eat(','));
+    need(';');
+  }
+
+  while (peek().k !== 'eof') {
+    if (eat(';')) continue;
+    if (eat('typedef')) { typedefDecl(); continue; }
+    if (!isType()) throw new CError("Fuera de las funciones solo van declaraciones. Revisá: '" + peek().v + "' (¿una llave de más?)", peek().line);
+    const isConst = is('const');
+    const bt = baseType();
+    if (eat(';')) continue;
+    const d = declarator(bt);
+    if (eat('(')) {
+      const params = [];
+      if (is('void') && is(')', 1)) p++;
+      if (!is(')')) do {
+        if (eat('...')) break;
+        const q = declarator(baseType(), true);
+        if (q.type.k === 'arr') q.type = PTR(q.type.of);
+        params.push(q);
+      } while (eat(','));
+      need(')');
+      if (eat(';')) continue;
+      funcs[d.name] = { name: d.name, ret: d.type, params, body: block(), line: d.line };
+    } else {
+      const decls = declaration(bt, d);
+      if (isConst) decls.forEach(x => { if (x.init && x.init.op === 'num') consts[x.name] = x.init.v; });
+      globals.push(...decls);
+    }
+  }
+  return { funcs, globals };
+}
+
+/* ---------- ejecución ---------- */
+function runC(code, opts = {}) {
+  const maxSteps = opts.maxSteps || 400000;
+  const files = Object.assign({}, opts.files || {});
+  const stdin = { s: (opts.stdin || '').replace(/\r/g, ''), p: 0, eofs: 0 };
+  const steps = [], warnings = new Set(), openFiles = new Set();
+  let out = '', count = 0, curLine = 0, depth = 0, blockId = 0, seed = 12345, strtokState = null;
+  const frames = [], treeRoot = { kids: [] }; let treeCur = treeRoot, treeN = 0;
+  let globalsScope = new Map(); const statics = new Map(), strLits = new Map();
+
+  const fail = msg => { throw new CError(msg, curLine); };
+  const newBlock = (n, name, fill) => ({ c: new Array(n).fill(fill), name, id: ++blockId });
+  const emit = s => { out += s; if (out.length > 60000) fail('El programa imprimió demasiado (¿bucle infinito?).'); };
+
+  const read = (b, o) => {
+    if (b.dead) fail('Estás usando memoria que ya no existe (variable local de una función que terminó, o ya liberada).');
+    if (o < 0 || o >= b.c.length) fail("Acceso fuera de los límites de '" + b.name + "' (posición " + o + ' de ' + b.c.length + ').');
+    let v = b.c[o];
+    if (v === undefined) { warnings.add("Línea " + curLine + ": leíste '" + b.name + "' sin haberle dado un valor (en C real sale basura)."); v = 0; }
+    return v;
+  };
+  const write = (b, o, v) => {
+    if (b.ro) fail('No se puede modificar un literal de cadena. Declaralo como char s[] = "..." en vez de char *s.');
+    if (o < 0 || o >= b.c.length) fail("Escribiste fuera de los límites de '" + b.name + "' (posición " + o + ' de ' + b.c.length + '). ¿El bucle usa <= en vez de < ? ¿Falta lugar para el \\0?');
+    b.c[o] = v;
+  };
+
+  function conv(v, t) {
+    switch (t.k) {
+      case 'int': case 'long': return typeof v === 'object' ? 1 : Math.trunc(v) | 0;
+      case 'uint': return Math.trunc(v) >>> 0;
+      case 'll': return Math.trunc(v);
+      case 'short': return (Math.trunc(v) << 16) >> 16;
+      case 'char': return (Math.trunc(v) << 24) >> 24;
+      case 'float': return Math.fround(v);
+      case 'double': return Number(v);
+      case 'ptr': return v && v.b ? { b: v.b, o: v.o, t: t.to.k === 'void' ? v.t : t.to } : v;
+      default: return v;
+    }
+  }
+  function load(lv) {
+    const t = lv.t;
+    if (t.k === 'arr') return { t: PTR(t.of), v: { b: lv.b, o: lv.o, t: t.of }, n: t.len, at: t };
+    if (t.k === 'struct') return { t, v: lv.b.c.slice(lv.o, lv.o + t.size) };
+    return { t, v: read(lv.b, lv.o) };
+  }
+  function store(lv, val) {
+    const t = lv.t;
+    if (t.k === 'arr') fail('No se puede asignar un arreglo entero con =. Para cadenas usá strcpy().');
+    if (t.k === 'struct') {
+      if (val.t.k !== 'struct') fail('A un struct solo se le puede asignar otro struct del mismo tipo.');
+      for (let i = 0; i < t.size; i++) write(lv.b, lv.o + i, val.v[i]);
+      return val;
+    }
+    if (val.t.k === 'struct') fail('Estás asignando un struct a una variable simple.');
+    if (t.k === 'ptr' && val.t.k !== 'ptr' && val.v !== 0) fail('Estás guardando un número en un puntero. ¿Querías comparar con == o usar &?');
+    if (t.k !== 'ptr' && t.k !== 'file' && val.t.k === 'ptr' && val.v !== 0) fail("Estás guardando una dirección (o una cadena) en una variable '" + tname(t) + "'. Revisá comillas y corchetes.");
+    const v = conv(val.v, t); write(lv.b, lv.o, v); return { t, v };
+  }
+
+  function lookup(name) {
+    const f = frames[frames.length - 1];
+    if (f) for (let i = f.scopes.length - 1; i >= 0; i--) { const v = f.scopes[i].get(name); if (v) return v; }
+    return globalsScope.get(name);
+  }
+  const truth = v => { if (v.t.k === 'struct') fail('Un struct no puede usarse como condición.'); return v.v !== 0 && v.v !== null; };
+  const I = v => ({ t: INT, v });
+
+  function strBlock(s) {
+    const b = newBlock(s.length + 1, 'literal "' + s.slice(0, 12) + '"', 0);
+    for (let i = 0; i < s.length; i++) b.c[i] = s.charCodeAt(i);
+    return b;
+  }
+
+  function lval(n) {
+    curLine = n.line;
+    switch (n.op) {
+      case 'var': { const v = lookup(n.name); if (!v) fail("La variable '" + n.name + "' no está declarada."); return v; }
+      case 'index': {
+        const a = ev(n.a), i = ev(n.i).v;
+        if (a.t.k !== 'ptr') fail('Estás usando [ ] sobre algo que no es un arreglo.');
+        if (!a.v) fail('Puntero NULL: no apunta a ningún lado.');
+        curLine = n.line;
+        if (a.n !== undefined && (i < 0 || i >= a.n)) fail("Índice " + i + " fuera de rango: el arreglo '" + a.v.b.name + "' va de 0 a " + (a.n - 1) + '.');
+        const et = a.t.to.k === 'void' ? a.v.t : a.t.to;
+        return { b: a.v.b, o: a.v.o + i * cells(et), t: et };
+      }
+      case 'deref': {
+        const a = ev(n.a);
+        if (a.t.k !== 'ptr') fail('Solo se puede usar * sobre un puntero.');
+        if (!a.v) fail('Intentaste usar un puntero NULL (¿fopen falló y no lo revisaste?).');
+        return { b: a.v.b, o: a.v.o, t: a.t.to };
+      }
+      case 'member': {
+        let base;
+        if (n.a.op === 'call' || n.a.op === 'cond') { const v = ev(n.a); const b = newBlock(v.v.length, 'temporal'); b.c = v.v.slice(); base = { b, o: 0, t: v.t }; }
+        else base = lval(n.a);
+        if (base.t.k !== 'struct') fail("El '.' solo funciona con structs.");
+        const f = base.t.fields.find(f => f.name === n.f);
+        if (!f) fail("El struct no tiene un campo '" + n.f + "'.");
+        return { b: base.b, o: base.o + f.off, t: f.type };
+      }
+    }
+    fail('A la izquierda del = tiene que haber una variable.');
+  }
+
+  function arith(o, a, b) {
+    if (a.t.k === 'struct' || b.t.k === 'struct') fail('No se puede operar con structs enteros; usá sus campos.');
+    if (a.t.k === 'ptr' || b.t.k === 'ptr') {
+      if ((o === '+' || o === '-') && a.t.k === 'ptr' && b.t.k !== 'ptr') return { t: a.t, v: { b: a.v.b, o: a.v.o + (o === '+' ? 1 : -1) * b.v * cells(a.t.to), t: a.v.t } };
+      if (o === '+' && b.t.k === 'ptr' && a.t.k !== 'ptr') return arith(o, b, a);
+      const x = a.v, y = b.v;
+      if (o === '-' && x && y) return I((x.o - y.o) / cells(a.t.to));
+      const same = x === y || (!!x && !!y && x.b === y.b && x.o === y.o);
+      if (o === '==') return I(+same);
+      if (o === '!=') return I(+!same);
+      if (x && y) return I(+({ '<': x.o < y.o, '>': x.o > y.o, '<=': x.o <= y.o, '>=': x.o >= y.o }[o]));
+      fail('Operación no válida con punteros. Para comparar cadenas usá strcmp().');
+    }
+    const x = a.v, y = b.v;
+    switch (o) {
+      case '==': return I(+(x === y)); case '!=': return I(+(x !== y));
+      case '<': return I(+(x < y)); case '>': return I(+(x > y)); case '<=': return I(+(x <= y)); case '>=': return I(+(x >= y));
+    }
+    const t = a.t.k === 'double' || b.t.k === 'double' ? DOUBLE : a.t.k === 'float' || b.t.k === 'float' ? FLOAT
+      : a.t.k === 'll' || b.t.k === 'll' ? T('ll') : a.t.k === 'uint' || b.t.k === 'uint' ? T('uint') : a.t.k === 'long' || b.t.k === 'long' ? LONG : INT;
+    if ((o === '/' || o === '%') && y === 0 && !isFloat(t)) fail('División por cero. Revisá que el divisor no sea 0 antes de dividir.');
+    if (o === '%' && isFloat(t)) fail('El operador % solo funciona con enteros.');
+    let r;
+    switch (o) {
+      case '+': r = x + y; break; case '-': r = x - y; break;
+      case '*': r = t.k === 'int' || t.k === 'long' ? Math.imul(x, y) : x * y; break;
+      case '/': r = isFloat(t) ? x / y : Math.trunc(x / y); break;
+      case '%': r = x % y; break;
+      case '&': r = x & y; break; case '|': r = x | y; break; case '^': r = x ^ y; break;
+      case '<<': r = x << y; break; case '>>': r = x >> y; break;
+    }
+    return { t, v: conv(r, t) };
+  }
+
+  function ev(n) {
+    if (++count > maxSteps * 6) fail('El programa tarda demasiado: parece un bucle infinito.');
+    curLine = n.line || curLine;
+    switch (n.op) {
+      case 'num': return { t: n.flt ? DOUBLE : INT, v: n.v };
+      case 'str': { let b = strLits.get(n); if (!b) { b = strBlock(n.v); b.ro = true; strLits.set(n, b); } return { t: PTR(CHAR), v: { b, o: 0, t: CHAR }, n: n.v.length + 1, str: true }; }
+      case 'var': {
+        const v = lookup(n.name);
+        if (v) return load(v);
+        if (n.name === 'NULL') return { t: PTR(VOID), v: 0 };
+        if (n.name === 'EOF') return I(-1);
+        if (n.name === 'true') return I(1);
+        if (n.name === 'false') return I(0);
+        if (n.name === 'stdin' || n.name === 'stdout') return { t: PTR(FILET), v: { std: n.name } };
+        if (n.name === 'INT_MAX') return I(2147483647);
+        if (n.name === 'INT_MIN') return I(-2147483648);
+        if (n.name === 'RAND_MAX') return I(32767);
+        if (n.name === 'M_PI') return { t: DOUBLE, v: Math.PI };
+        return fail("La variable '" + n.name + "' no está declarada.");
+      }
+      case 'index': case 'member': case 'deref': return load(lval(n));
+      case 'addr': { const l = lval(n.a); return { t: PTR(l.t), v: { b: l.b, o: l.o, t: l.t } }; }
+      case 'assign': {
+        const l = lval(n.a);
+        let r = ev(n.b);
+        curLine = n.line;
+        if (n.o) r = arith(n.o, load(l), r);
+        return store(l, r);
+      }
+      case 'pre': case 'post': {
+        const l = lval(n.a), old = load(l);
+        const nw = store(l, arith('+', old, I(n.d)));
+        return n.op === 'pre' ? nw : old;
+      }
+      case 'bin': { const a = ev(n.a), b = ev(n.b); curLine = n.line; return arith(n.o, a, b); }
+      case 'logic': { const a = truth(ev(n.a)); if (n.o === '&&') return I(a ? +truth(ev(n.b)) : 0); return I(a ? 1 : +truth(ev(n.b))); }
+      case 'not': return I(+!truth(ev(n.a)));
+      case 'neg': { const a = ev(n.a); return { t: a.t.k === 'char' ? INT : a.t, v: -a.v }; }
+      case 'inv': return I(~ev(n.a).v);
+      case 'cond': return truth(ev(n.c)) ? ev(n.a) : ev(n.b);
+      case 'comma': ev(n.a); return ev(n.b);
+      case 'cast': { const a = ev(n.a); return { t: n.type, v: conv(a.v, n.type) }; }
+      case 'sizeofT': return I(bytes(n.type));
+      case 'sizeofE': {
+        if (n.a.op === 'str') return I(n.a.v.length + 1);
+        if (['var', 'index', 'member', 'deref'].includes(n.a.op)) return I(bytes(lval(n.a).t));
+        return I(bytes(ev(n.a).t));
+      }
+      case 'call': return call(n);
+    }
+    fail('Expresión no soportada.');
+  }
+
+  /* ----- formato ----- */
+  function cstr(v) {
+    if (!v || v.t.k !== 'ptr' || !v.v) fail('Se esperaba una cadena (char[]) y llegó otra cosa. ¿Pusiste un char suelto o un NULL?');
+    let s = '', o = v.v.o;
+    for (;;) {
+      if (o >= v.v.b.c.length) fail("La cadena en '" + v.v.b.name + "' no termina en \\0.");
+      const c = read(v.v.b, o++);
+      if (c === 0) return s;
+      s += String.fromCharCode(c & 255);
+    }
+  }
+  function writeStr(p, s, max) {
+    if (!p || p.t.k !== 'ptr' || !p.v) fail('El destino de la cadena no es un arreglo de char.');
+    if (max !== undefined) s = s.slice(0, max);
+    for (let i = 0; i < s.length; i++) write(p.v.b, p.v.o + i, conv(s.charCodeAt(i), CHAR));
+    write(p.v.b, p.v.o + s.length, 0);
+  }
+  function format(fmt, args) {
+    let i = 0;
+    const next = () => { if (i >= args.length) fail('Al printf le faltan argumentos para sus %.'); return args[i++]; };
+    const res = fmt.replace(/%([-+ 0#]*)(\*|\d+)?(?:\.(\*|\d+))?(?:hh|h|ll|l|z|L)?([diufFeEgGcsxXop%])?/g, (m, fl, w, pr, c) => {
+      if (!c) return m;
+      if (c === '%') return '%';
+      if (w === '*') w = next().v;
+      if (pr === '*') pr = next().v;
+      const a = next(); let s;
+      const num = () => { if (a.t.k === 'ptr' || a.t.k === 'struct') fail('%' + c + ' espera un número y recibió ' + tname(a.t) + '.'); return a.v; };
+      if ('diuxXo'.includes(c)) {
+        if (isFloat(a.t)) fail('Usaste %' + c + ' con un número real. Para float/double va %f o %.2f.');
+        const v = num();
+        s = c === 'x' ? (v >>> 0).toString(16) : c === 'X' ? (v >>> 0).toString(16).toUpperCase() : c === 'o' ? (v >>> 0).toString(8) : String(v);
+        if (fl.includes('+') && v >= 0 && c === 'd') s = '+' + s;
+        if (fl.includes('#') && v) s = (c === 'x' ? '0x' : c === 'o' ? '0' : '') + s;
+      } else if ('fFeEgG'.includes(c)) {
+        if (!isFloat(a.t)) fail('Usaste %' + c + ' con un entero. Para int va %d (o convertí con (double)).');
+        const v = num(), d = pr === undefined ? 6 : +pr;
+        s = !isFinite(v) ? (isNaN(v) ? 'nan' : v > 0 ? 'inf' : '-inf') : c === 'e' || c === 'E' ? v.toExponential(d) : c === 'g' || c === 'G' ? String(+v.toPrecision(d || 1)) : v.toFixed(d);
+        if (fl.includes('+') && v >= 0) s = '+' + s;
+      } else if (c === 'c') s = String.fromCharCode(num() & 255);
+      else if (c === 's') { s = cstr(a); if (pr !== undefined) s = s.slice(0, +pr); }
+      else s = '0x' + (1000 + (a.v ? a.v.b.id * 64 + a.v.o * 4 : 0)).toString(16);
+      if (w !== undefined) {
+        w = +w;
+        if (fl.includes('-')) s = s.padEnd(w);
+        else if (fl.includes('0') && c !== 's' && c !== 'c') { const sg = /^[-+]/.test(s) ? s[0] : ''; s = sg + s.slice(sg.length).padStart(w - sg.length, '0'); }
+        else s = s.padStart(w);
+      }
+      return s;
+    });
+    return res;
+  }
+  /* src = {s, p} */
+  function scan(src, fmt, args) {
+    let i = 0, ai = 0, done = 0;
+    const ws = () => { while (src.p < src.s.length && /\s/.test(src.s[src.p])) src.p++; };
+    const end = () => done || -1;
+    const take = re => { re.lastIndex = src.p; const m = re.exec(src.s); if (m) src.p = re.lastIndex; return m ? m[0] : null; };
+    while (i < fmt.length) {
+      const f = fmt[i];
+      if (/\s/.test(f)) { ws(); i++; continue; }
+      if (f !== '%') { if (src.p >= src.s.length) return end(); if (src.s[src.p] !== f) return done; src.p++; i++; continue; }
+      const m = /^%(\*)?(\d+)?(?:hh|h|ll|l|L)?(\[\^?\]?[^\]]*\]|[diufFeEgGcsxn%])/.exec(fmt.slice(i));
+      if (!m) fail('Formato de scanf no reconocido: ' + fmt);
+      i += m[0].length;
+      const skip = !!m[1], width = m[2] ? +m[2] : 0, c = m[3];
+      let dest = null;
+      if (!skip && c !== '%') {
+        dest = args[ai++];
+        if (!dest) fail('A scanf le faltan variables para sus %.');
+        if (dest.t.k !== 'ptr' || !dest.v) fail('scanf necesita la DIRECCIÓN de la variable: ¿te faltó el & ?');
+      }
+      if (c !== 'c' && c[0] !== '[') ws();
+      if (src.p >= src.s.length) return end();
+      let val;
+      if (c === 'c') { val = src.s.charCodeAt(src.p++); if (!skip) write(dest.v.b, dest.v.o, conv(val, CHAR)); }
+      else if (c === 's' || c[0] === '[') {
+        let s = '';
+        const neg = c[1] === '^', set = c[0] === '[' ? c.slice(neg ? 2 : 1, -1) : null;
+        while (src.p < src.s.length && (!width || s.length < width)) {
+          const ch = src.s[src.p];
+          if (set === null ? /\s/.test(ch) : set.includes(ch) === neg) break;
+          s += ch; src.p++;
+        }
+        if (!s) return done;
+        if (!skip) writeStr(dest, s);
+      } else {
+        const isF = 'fFeEgG'.includes(c);
+        const s = take(isF ? /[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/y : c === 'x' ? /[+-]?[0-9a-fA-F]+/y : /[+-]?\d+/y);
+        if (s === null) return done;
+        if (!skip) {
+          const tt = dest.t.to;
+          if (isF !== isFloat(tt)) fail("El formato %" + c + " no coincide con el tipo '" + tname(tt) + "' en scanf. (int→%d, float→%f, double→%lf)");
+          write(dest.v.b, dest.v.o, conv(c === 'x' ? parseInt(s, 16) : Number(s), tt));
+        }
+      }
+      if (!skip) done++;
+    }
+    return done;
+  }
+
+  /* ----- archivos virtuales ----- */
+  const FP = v => {
+    if (!v || !v.v) fail('El puntero de archivo es NULL: fopen falló (¿el archivo existe?). Siempre revisá con if (f == NULL).');
+    if (v.v.closed) fail('Ese archivo ya fue cerrado con fclose.');
+    return v.v;
+  };
+  const isStdin = v => v.v && v.v.std === 'stdin';
+  const isStdout = v => v.v && v.v.std === 'stdout';
+  function fileSrc(f) {
+    if (!f.read) fail("El archivo '" + f.name + "' no se abrió para lectura (usá \"r\").");
+    const src = { s: files[f.name], p: f.pos };
+    return src;
+  }
+  function fwriteStr(v, s) {
+    if (isStdout(v)) { emit(s); return; }
+    const f = FP(v);
+    if (!f.write) fail("El archivo '" + f.name + "' no se abrió para escritura (usá \"w\" o \"a\").");
+    const old = files[f.name];
+    if (f.append) f.pos = old.length;
+    files[f.name] = old.slice(0, f.pos) + s + old.slice(f.pos + s.length);
+    f.pos += s.length;
+    if (files[f.name].length > 60000) fail('El archivo creció demasiado (¿bucle infinito?).');
+  }
+  function stdinEof() { if (++stdin.eofs > 40) fail('El programa sigue pidiendo datos pero ya no quedan en la caja "Entrada". Agregá más datos (o revisá la condición de corte).'); }
+  function fgets(p, n, v) {
+    let src, f = null;
+    if (isStdin(v)) src = stdin; else { f = FP(v); src = fileSrc(f); }
+    if (src.p >= src.s.length) { if (!f) stdinEof(); else f.eof = true; return { t: PTR(CHAR), v: 0 }; }
+    let s = '';
+    while (s.length < n - 1 && src.p < src.s.length) { const c = src.s[src.p++]; s += c; if (c === '\n') break; }
+    if (f) { f.pos = src.p; if (src.p >= src.s.length && !s.endsWith('\n')) f.eof = true; }
+    writeStr(p, s);
+    return p;
+  }
+  function getc(v) {
+    if (isStdin(v)) { if (stdin.p >= stdin.s.length) { stdinEof(); return -1; } return stdin.s.charCodeAt(stdin.p++); }
+    const f = FP(v), src = fileSrc(f);
+    if (f.pos >= src.s.length) { f.eof = true; return -1; }
+    return src.s.charCodeAt(f.pos++);
+  }
+
+  const dbl = v => ({ t: DOUBLE, v });
+  const CP = p => ({ t: PTR(CHAR), v: p });
+  const at = (p, off) => ({ b: p.v.b, o: p.v.o + off, t: CHAR });
+  const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+  const lib = {
+    printf: a => { const s = format(cstr(a[0]), a.slice(1)); emit(s); return I(s.length); },
+    fprintf: a => { const s = format(cstr(a[1]), a.slice(2)); fwriteStr(a[0], s); return I(s.length); },
+    sprintf: a => { const s = format(cstr(a[1]), a.slice(2)); writeStr(a[0], s); return I(s.length); },
+    snprintf: a => { const s = format(cstr(a[2]), a.slice(3)); writeStr(a[0], s, a[1].v - 1); return I(s.length); },
+    puts: a => { emit(cstr(a[0]) + '\n'); return I(0); },
+    putchar: a => { emit(String.fromCharCode(a[0].v & 255)); return a[0]; },
+    scanf: a => { const r = scan(stdin, cstr(a[0]), a.slice(1)); if (r === -1) stdinEof(); return I(r); },
+    sscanf: a => I(scan({ s: cstr(a[0]), p: 0 }, cstr(a[1]), a.slice(2))),
+    fscanf: a => {
+      if (isStdin(a[0])) return lib.scanf(a.slice(1));
+      const f = FP(a[0]), src = fileSrc(f);
+      const r = scan(src, cstr(a[1]), a.slice(2)); f.pos = src.p; if (src.p >= src.s.length) f.eof = true; return I(r);
+    },
+    getchar: () => I(getc({ v: { std: 'stdin' } })),
+    gets: a => { const r = fgets(a[0], 1e9, { v: { std: 'stdin' } }); if (r.v) { const s = cstr(a[0]); writeStr(a[0], s.replace(/\n$/, '')); } return r; },
+    fgets: a => fgets(a[0], a[1].v, a[2]),
+    fgetc: a => I(getc(a[0])), getc: a => I(getc(a[0])),
+    fputs: a => { fwriteStr(a[1], cstr(a[0])); return I(0); },
+    fputc: a => { fwriteStr(a[1], String.fromCharCode(a[0].v & 255)); return a[0]; },
+    fflush: () => I(0),
+    fopen: a => {
+      const name = cstr(a[0]), mode = cstr(a[1]).replace('b', '').replace('t', '');
+      if (!/^[rwa]\+?$/.test(mode)) fail('Modo de fopen no válido: "' + mode + '"');
+      if (mode[0] === 'r' && !(name in files)) return { t: PTR(FILET), v: 0 };
+      if (mode[0] === 'w' || !(name in files)) files[name] = '';
+      const plus = mode.includes('+');
+      const f = { name, pos: mode[0] === 'a' ? files[name].length : 0, read: mode[0] === 'r' || plus, write: mode[0] !== 'r' || plus, append: mode[0] === 'a', eof: false };
+      openFiles.add(f);
+      return { t: PTR(FILET), v: f };
+    },
+    fclose: a => { const f = FP(a[0]); f.closed = true; openFiles.delete(f); return I(0); },
+    feof: a => I(+FP(a[0]).eof),
+    rewind: a => { const f = FP(a[0]); f.pos = 0; f.eof = false; return I(0); },
+    fseek: a => { const f = FP(a[0]); const base = [0, f.pos, files[f.name].length][a[2].v]; f.pos = base + a[1].v; f.eof = false; return I(0); },
+    ftell: a => I(FP(a[0]).pos),
+    remove: a => { const n = cstr(a[0]); if (!(n in files)) return I(-1); delete files[n]; return I(0); },
+    rename: a => { const n = cstr(a[0]); if (!(n in files)) return I(-1); files[cstr(a[1])] = files[n]; delete files[n]; return I(0); },
+    perror: a => { emit(cstr(a[0]) + ': error\n'); return I(0); },
+    strlen: a => I(cstr(a[0]).length),
+    strcpy: a => { writeStr(a[0], cstr(a[1])); return a[0]; },
+    strncpy: a => { const s = cstr(a[1]), n = a[2].v; for (let i = 0; i < n; i++) write(a[0].v.b, a[0].v.o + i, i < s.length ? conv(s.charCodeAt(i), CHAR) : 0); return a[0]; },
+    strcat: a => { writeStr(a[0], cstr(a[0]) + cstr(a[1])); return a[0]; },
+    strncat: a => { writeStr(a[0], cstr(a[0]) + cstr(a[1]).slice(0, a[2].v)); return a[0]; },
+    strcmp: a => I(cmp(cstr(a[0]), cstr(a[1]))),
+    strncmp: a => I(cmp(cstr(a[0]).slice(0, a[2].v), cstr(a[1]).slice(0, a[2].v))),
+    strcasecmp: a => I(cmp(cstr(a[0]).toLowerCase(), cstr(a[1]).toLowerCase())),
+    strchr: a => { const i = (cstr(a[0]) + '\0').indexOf(String.fromCharCode(a[1].v & 255)); return CP(i < 0 ? 0 : at(a[0], i)); },
+    strrchr: a => { const i = (cstr(a[0]) + '\0').lastIndexOf(String.fromCharCode(a[1].v & 255)); return CP(i < 0 ? 0 : at(a[0], i)); },
+    strstr: a => { const i = cstr(a[0]).indexOf(cstr(a[1])); return CP(i < 0 ? 0 : at(a[0], i)); },
+    strcspn: a => { const s = cstr(a[0]), set = cstr(a[1]); let i = 0; while (i < s.length && !set.includes(s[i])) i++; return I(i); },
+    strspn: a => { const s = cstr(a[0]), set = cstr(a[1]); let i = 0; while (i < s.length && set.includes(s[i])) i++; return I(i); },
+    strtok: a => {
+      if (a[0].v) strtokState = { b: a[0].v.b, o: a[0].v.o };
+      if (!strtokState) return CP(0);
+      const sep = cstr(a[1]), b = strtokState.b; let o = strtokState.o;
+      const has = c => sep.includes(String.fromCharCode(c & 255));
+      while (read(b, o) !== 0 && has(read(b, o))) o++;
+      if (read(b, o) === 0) { strtokState = null; return CP(0); }
+      const start = o;
+      while (read(b, o) !== 0 && !has(read(b, o))) o++;
+      if (read(b, o) === 0) strtokState = null; else { write(b, o, 0); strtokState = { b, o: o + 1 }; }
+      return CP({ b, o: start, t: CHAR });
+    },
+    memset: a => { const p = a[0].v, n = Math.min(a[2].v / bytes(p.t), p.b.c.length - p.o); for (let i = 0; i < n; i++) write(p.b, p.o + i, a[1].v); return a[0]; },
+    toupper: a => { const c = a[0].v; return I(c >= 97 && c <= 122 ? c - 32 : c); },
+    tolower: a => { const c = a[0].v; return I(c >= 65 && c <= 90 ? c + 32 : c); },
+    isalpha: a => I(+/[A-Za-z]/.test(String.fromCharCode(a[0].v & 255))),
+    isdigit: a => I(+(a[0].v >= 48 && a[0].v <= 57)),
+    isalnum: a => I(+/[A-Za-z0-9]/.test(String.fromCharCode(a[0].v & 255))),
+    isspace: a => I(+[32, 9, 10, 11, 12, 13].includes(a[0].v)),
+    isupper: a => I(+(a[0].v >= 65 && a[0].v <= 90)),
+    islower: a => I(+(a[0].v >= 97 && a[0].v <= 122)),
+    ispunct: a => I(+(a[0].v > 32 && a[0].v < 127 && !/[A-Za-z0-9]/.test(String.fromCharCode(a[0].v)))),
+    atoi: a => I((parseInt(cstr(a[0]), 10) || 0) | 0),
+    atol: a => I((parseInt(cstr(a[0]), 10) || 0) | 0),
+    atof: a => dbl(parseFloat(cstr(a[0])) || 0),
+    abs: a => I(Math.abs(a[0].v)), labs: a => I(Math.abs(a[0].v)),
+    rand: () => { seed = (Math.imul(seed, 214013) + 2531011) | 0; return I((seed >>> 16) & 32767); },
+    srand: a => { seed = a[0].v | 0; return I(0); },
+    time: () => I(Math.floor(Date.now() / 1000)),
+    clock: () => I(count),
+    exit: a => { throw new CExit(a[0] ? a[0].v : 0); },
+    system: () => I(0),
+    setlocale: () => CP(0),
+    sqrt: a => dbl(Math.sqrt(a[0].v)), pow: a => dbl(Math.pow(a[0].v, a[1].v)), fabs: a => dbl(Math.abs(a[0].v)),
+    floor: a => dbl(Math.floor(a[0].v)), ceil: a => dbl(Math.ceil(a[0].v)), round: a => dbl(Math.sign(a[0].v) * Math.round(Math.abs(a[0].v))),
+    sin: a => dbl(Math.sin(a[0].v)), cos: a => dbl(Math.cos(a[0].v)), log: a => dbl(Math.log(a[0].v)), log10: a => dbl(Math.log10(a[0].v)), exp: a => dbl(Math.exp(a[0].v)),
+  };
+
+  /* ----- fotos para el visor ----- */
+  const chr = c => c === 0 ? '\\0' : c === 10 ? '\\n' : c === 9 ? '\\t' : String.fromCharCode(c & 255);
+  function show(b, o, t) {
+    if (t.k === 'arr') { const n = cells(t.of), a = []; for (let i = 0; i < Math.min(t.len, 64); i++) a.push(show(b, o + i * n, t.of)); return a; }
+    if (t.k === 'struct') { const r = {}; t.fields.forEach(f => r[f.name] = show(b, o + f.off, f.type)); return r; }
+    const v = b.c[o];
+    if (v === undefined) return '?';
+    if (t.k === 'char') return "'" + chr(v) + "'";
+    if (t.k === 'ptr') {
+      if (!v) return 'NULL';
+      if (v.std) return v.std;
+      if (v.name !== undefined && v.b === undefined) return '📄 ' + v.name + (v.closed ? ' (cerrado)' : ' @' + v.pos);
+      if (v.b.dead) return '→ (ya no existe)';
+      return '→ ' + v.b.name + (v.b.c.length > 1 ? '[' + v.o + ']' : '');
+    }
+    return isFloat(t) ? String(+v.toFixed(4)) : String(v);
+  }
+  const snapVars = map => [...map.values()].map(v => ({ n: v.name, t: tname(v.t), v: show(v.b, v.o, v.t) }));
+  function snap(line) {
+    if (!opts.trace || steps.length >= 2500) return;
+    const fs = frames.map(f => { const m = new Map(); f.scopes.forEach(s => s.forEach((v, k) => m.set(k, v))); return { fn: f.name, vars: snapVars(m) }; });
+    if (globalsScope.size) fs.unshift({ fn: 'globales', vars: snapVars(globalsScope) });
+    steps.push({ line, frames: fs, out: out.length, files: Object.assign({}, files) });
+  }
+
+  /* ----- funciones y sentencias ----- */
+  let prog;
+  function declare(d, scope, zero) {
+    curLine = d.line;
+    const t = d.type;
+    if (t.k === 'void') fail('No se puede declarar una variable void.');
+    const n = cells(t);
+    if (n < 1 || n > 200000) fail('Tamaño de arreglo no válido: ' + n);
+    const b = newBlock(n, d.name, zero ? 0 : undefined);
+    const v = { b, o: 0, t, name: d.name };
+    scope.set(d.name, v);
+    if (d.init) initialize(v, d.init);
+    return v;
+  }
+  function zeroFill(b, o, n) { for (let i = 0; i < n; i++) b.c[o + i] = 0; }
+  function initialize(lv, init) {
+    const t = lv.t;
+    if (t.k === 'arr' && t.of.k === 'char' && init.op === 'str') {
+      if (init.v.length > t.len) fail("La cadena \"" + init.v + "\" no entra: se necesitan " + (init.v.length + 1) + ' lugares (contando el \\0).');
+      zeroFill(lv.b, lv.o, t.len);
+      for (let i = 0; i < init.v.length; i++) lv.b.c[lv.o + i] = init.v.charCodeAt(i);
+      return;
+    }
+    if (init.op === 'list') {
+      zeroFill(lv.b, lv.o, cells(t));
+      if (t.k === 'arr') {
+        const n = cells(t.of);
+        const nested = init.items.some(x => x.v.op === 'list' || (x.v.op === 'str' && t.of.k === 'arr'));
+        if ((t.of.k === 'arr' || t.of.k === 'struct') && !nested) {
+          let k = 0; const base = t.of.k === 'arr' ? t.of.of : null;
+          if (base) init.items.forEach(x => { store({ b: lv.b, o: lv.o + k, t: base }, ev(x.v)); k += cells(base); });
+          return;
+        }
+        if (init.items.length > t.len) fail('Hay más valores iniciales que lugares en el arreglo.');
+        init.items.forEach((x, i) => initialize({ b: lv.b, o: lv.o + i * n, t: t.of }, x.v));
+      } else if (t.k === 'struct') {
+        let i = 0;
+        init.items.forEach(x => {
+          const f = x.field ? t.fields.find(f => f.name === x.field) : t.fields[i];
+          if (!f) fail('Campo inexistente en el inicializador.');
+          i = t.fields.indexOf(f) + 1;
+          initialize({ b: lv.b, o: lv.o + f.off, t: f.type }, x.v);
+        });
+      } else if (init.items[0]) store(lv, ev(init.items[0].v));
+      return;
+    }
+    store(lv, ev(init));
+  }
+
+  function call(n) {
+    const f = prog.funcs[n.name];
+    const args = n.args.map(ev);
+    curLine = n.line;
+    if (!f) {
+      if (lib[n.name]) return lib[n.name](args);
+      fail("La función '" + n.name + "' no existe en tu programa (o este simulador no la tiene).");
+    }
+    if (args.length !== f.params.length) fail("'" + n.name + "' espera " + f.params.length + ' argumento(s) y le pasaste ' + args.length + '.');
+    if (++depth > 400) fail("Demasiadas llamadas anidadas en '" + n.name + "' (stack overflow). ¿Tu recursión tiene caso base y avanza hacia él?");
+    const scope = new Map();
+    f.params.forEach((pm, i) => {
+      const b = newBlock(cells(pm.type), pm.name);
+      const v = { b, o: 0, t: pm.type, name: pm.name };
+      scope.set(pm.name, v); store(v, args[i]);
+    });
+    const parent = treeCur; let node = null;
+    if (opts.tree && n.name !== 'main' && treeN < 300) {
+      treeN++;
+      node = { fn: n.name, args: args.map(a => a.t.k === 'ptr' ? (a.t.to.k === 'char' && a.v ? '"…"' : '&') : a.t.k === 'struct' ? '{…}' : a.t.k === 'char' ? "'" + chr(a.v) + "'" : String(a.v)), kids: [], ret: null };
+      parent.kids.push(node); treeCur = node;
+    }
+    frames.push({ name: n.name + '()', scopes: [scope] });
+    const sig = execList(f.body.body);
+    let ret = { t: VOID, v: 0 };
+    if (sig && sig.s === 'r' && sig.v) {
+      ret = f.ret.k === 'struct' ? sig.v : { t: f.ret, v: conv(sig.v.v, f.ret) };
+    } else if (f.ret.k !== 'void' && n.name !== 'main') warnings.add("La función '" + n.name + "' terminó sin return.");
+    if (node) { node.ret = f.ret.k === 'void' ? '' : String(typeof ret.v === 'object' ? '…' : ret.v); treeCur = parent; }
+    scope.forEach(v => v.b.dead = true);
+    frames.pop(); depth--;
+    return ret;
+  }
+
+  function execList(list) { for (const s of list) { const r = exec(s); if (r) return r; } return null; }
+  function tick(line) {
+    curLine = line;
+    if (++count > maxSteps) fail('El programa superó el límite de pasos: parece un bucle infinito. Revisá que la condición llegue a ser falsa.');
+    snap(line);
+  }
+  function scoped(fn) {
+    const f = frames[frames.length - 1];
+    f.scopes.push(new Map());
+    const r = fn();
+    f.scopes.pop().forEach(v => { if (!v.stat) v.b.dead = true; });
+    return r;
+  }
+  function loopSig(r) { return r && r.s === 'r' ? r : null; }
+  function exec(s) {
+    switch (s.s) {
+      case 'block': return scoped(() => execList(s.body));
+      case 'empty': return null;
+      case 'expr': tick(s.line); ev(s.e); return null;
+      case 'decl': {
+        tick(s.line);
+        const sc = frames[frames.length - 1].scopes;
+        const scope = sc[sc.length - 1];
+        for (const d of s.decls) {
+          if (s.isStatic) { let v = statics.get(d); if (!v) { v = declare(d, scope, true); v.stat = true; statics.set(d, v); } else scope.set(d.name, v); }
+          else declare(d, scope, false);
+        }
+        return null;
+      }
+      case 'if': tick(s.line); return truth(ev(s.c)) ? exec(s.a) : s.b ? exec(s.b) : null;
+      case 'while':
+        for (;;) {
+          tick(s.line);
+          if (!truth(ev(s.c))) return null;
+          const r = exec(s.body);
+          if (r && r.s !== 'c') return loopSig(r);
+        }
+      case 'do':
+        for (;;) {
+          const r = exec(s.body);
+          if (r && r.s !== 'c') return loopSig(r);
+          tick(s.wl);
+          if (!truth(ev(s.c))) return null;
+        }
+      case 'for': return scoped(() => {
+        if (s.init) exec(s.init);
+        for (;;) {
+          tick(s.line);
+          if (s.c && !truth(ev(s.c))) return null;
+          const r = exec(s.body);
+          if (r && r.s !== 'c') return loopSig(r);
+          if (s.step) ev(s.step);
+        }
+      });
+      case 'switch': {
+        tick(s.line);
+        const v = ev(s.c).v;
+        let l = s.labels.find(l => l.v && ev(l.v).v === v) || s.labels.find(l => !l.v);
+        if (!l) return null;
+        return scoped(() => {
+          for (let i = l.at; i < s.body.length; i++) { const r = exec(s.body[i]); if (r) return r.s === 'b' ? null : r; }
+          return null;
+        });
+      }
+      case 'return': tick(s.line); return { s: 'r', v: s.e ? ev(s.e) : null };
+      case 'break': tick(s.line); return { s: 'b' };
+      case 'continue': tick(s.line); return { s: 'c' };
+    }
+    return null;
+  }
+
+  let error = null, exit = 0;
+  try {
+    prog = parse(preprocess(code));
+    if (!prog.funcs.main) throw new CError('Falta la función main().', 1);
+    prog.globals.forEach(d => declare(d, globalsScope, true));
+    exit = call({ name: 'main', args: [], line: prog.funcs.main.line }).v;
+    if (openFiles.size) warnings.add('Quedó un archivo sin cerrar: no olvides fclose().');
+  } catch (e) {
+    if (e instanceof CExit) exit = e.code;
+    else if (e instanceof CError) error = { msg: e.message, line: e.line };
+    else if (e instanceof RangeError) error = { msg: 'Recursión demasiado profunda. Revisá el caso base.', line: curLine };
+    else error = { msg: 'Esto no lo entiende el simulador (' + e.message + '). Revisá la línea.', line: curLine };
+  }
+  if (opts.trace) snap(error ? error.line : 0);
+  return { out, error, warnings: [...warnings], files, steps, tree: treeRoot.kids, exit };
+}
+
+root.runC = runC;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+'use strict';
+/* Corrector: ejecuta el código con cada caso y busca los textos esperados en orden
+   (ignora mayúsculas, tildes y cantidad de espacios). */
+(function (root) {
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function findInOrder(text, has) {
+  let rest = norm(text);
+  for (const h of has) {
+    const w = norm(h);
+    // evita que "5 0" coincida dentro de "15 00"
+    const re = new RegExp((/^\d/.test(w) ? '(?<![\\d.\\-])' : '') + esc(w) + (/\d$/.test(w) ? '(?![\\d]|\\.\\d)' : ''));
+    const m = re.exec(rest);
+    if (!m) return h;
+    rest = rest.slice(m.index + m[0].length);
+  }
+  return null;
+}
+function checkCode(code, tests) {
+  return tests.map(t => {
+    const r = runC(code, { stdin: t.in, files: t.files });
+    let missing = r.error ? null : findInOrder(r.out, t.has);
+    let extra = (t.not || []).find(x => norm(r.out).includes(norm(x))) || null;
+    if (!r.error && !missing && t.file) {
+      const content = r.files[t.file.name];
+      if (content === undefined) missing = 'el archivo ' + t.file.name;
+      else {
+        missing = findInOrder(content, t.file.has);
+        extra = extra || (t.file.not || []).find(x => content.includes(x)) || null;
+      }
+    }
+    return { pass: !r.error && !missing && !extra, out: r.out, error: r.error, missing, extra, test: t, files: r.files };
+  });
+}
+root.checkCode = checkCode;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+'use strict';
+/* TEORÍA. Cada <pre> se muestra con botón "Ver paso a paso" si contiene main().
+   Marcadores: {{c ... }} = bloque de código (se escapa solo). */
+(function (root) {
+const R = String.raw;
+const U = (id, icon, title, sub, body) => ({ id, icon, title, sub, body });
+const THEORY = [
+
+U('base', '🧠', 'Lógica y primer programa', 'Algoritmo, estructura de un programa', R`
+<p>Un <b>algoritmo</b> es una lista finita y ordenada de pasos que resuelve un problema. Un <b>programa</b> es ese algoritmo escrito en un lenguaje que la máquina puede traducir.</p>
+<h3>Antes de escribir código: 3 preguntas</h3>
+<ol><li><b>¿Qué entra?</b> (datos que se leen)</li><li><b>¿Qué sale?</b> (lo que se imprime, con su formato exacto)</li><li><b>¿Qué pasos transforman una cosa en la otra?</b></li></ol>
+{{c
+#include <stdio.h>          // entrada y salida
+
+int main() {                // acá empieza todo programa
+    printf("Hola, mundo\n"); // \n = salto de línea
+    return 0;               // 0 = terminó bien
+}
+}}
+<div class="box tip">Cada instrucción termina en <code>;</code>. Los bloques van entre <code>{ }</code>. C distingue mayúsculas: <code>Main</code> no es <code>main</code>.</div>
+<h3>Las tres estructuras de la lógica</h3>
+<p><b>Secuencia</b> (una línea tras otra), <b>selección</b> (if / switch) y <b>repetición</b> (for / while / do-while). Todo algoritmo se arma combinando esas tres.</p>
+<h3>Compilar</h3>
+<p>El compilador traduce tu <code>.c</code> a un ejecutable. Conviene compilar con avisos activados: <code>gcc -std=c99 -Wall -Wextra programa.c -o programa</code>. En el examen (VPL) un error de compilación vale cero en ese tema.</p>
+`),
+
+U('tipos', '🔢', 'Tipos, operadores, entrada y salida', 'int, double, char, printf, scanf', R`
+<table><tr><th>Tipo</th><th>Guarda</th><th>printf</th><th>scanf</th></tr>
+<tr><td>int</td><td>enteros</td><td>%d</td><td>%d</td></tr>
+<tr><td>float</td><td>reales (~7 cifras)</td><td>%f</td><td>%f</td></tr>
+<tr><td>double</td><td>reales (~15 cifras)</td><td>%f</td><td><b>%lf</b></td></tr>
+<tr><td>char</td><td>un carácter 'A'</td><td>%c</td><td>" %c"</td></tr>
+<tr><td>char[]</td><td>texto "Ana"</td><td>%s</td><td>%s (sin &)</td></tr></table>
+<h3>La trampa de la división entera</h3>
+{{c
+#include <stdio.h>
+int main() {
+    int total = 7, n = 2;
+    double a = total / n;          // 3.0  (¡ya truncó!)
+    double b = (double)total / n;  // 3.5
+    printf("%.1f %.1f\n", a, b);
+    printf("%d %d\n", 17 / 5, 17 % 5); // cociente 3, resto 2
+    return 0;
+}
+}}
+<h3>Operadores</h3>
+<ul><li>Aritméticos: <code>+ - * / %</code></li><li>Relacionales: <code>== != &lt; &gt; &lt;= &gt;=</code></li><li>Lógicos: <code>&amp;&amp;</code> (y), <code>||</code> (o), <code>!</code> (no)</li><li>Atajos: <code>x += 3</code>, <code>i++</code></li></ul>
+<div class="box warn"><code>=</code> asigna, <code>==</code> compara. <code>if (x = 0)</code> compila, pero está mal.</div>
+<h3>Leer datos</h3>
+{{c
+#include <stdio.h>
+int main() {
+    int edad; double nota;
+    printf("Edad y nota: ");
+    scanf("%d %lf", &edad, &nota);   // el & es obligatorio
+    printf("Edad %d, nota %.2f\n", edad, nota);
+    return 0;
+}
+}}
+<p>Formato de tablas: <code>%5d</code> (ancho 5), <code>%-10s</code> (alineado a la izquierda), <code>%.2f</code> (2 decimales), <code>%03d</code> (rellena con ceros).</p>
+`),
+
+U('cond', '🔀', 'Condicionales', 'if, else if, switch, ternario', R`
+{{c
+#include <stdio.h>
+int main() {
+    int puntaje = 78, nota;
+    if (puntaje >= 91)      nota = 5;
+    else if (puntaje >= 81) nota = 4;
+    else if (puntaje >= 71) nota = 3;
+    else if (puntaje >= 60) nota = 2;
+    else                    nota = 1;
+    printf("Nota: %d\n", nota);
+    return 0;
+}
+}}
+<div class="box tip">En una escalera <code>else if</code> se revisa <b>de arriba abajo y se entra solo a la primera</b> que sea verdadera. Por eso el orden de las condiciones importa (así se piden los "órdenes de evaluación" en los exámenes).</div>
+<h3>switch</h3>
+{{c
+#include <stdio.h>
+int main() {
+    int op = 2;
+    switch (op) {
+        case 1: printf("Cargar\n");  break;
+        case 2: printf("Listar\n");  break;
+        case 3: printf("Salir\n");   break;
+        default: printf("Opcion invalida\n");
+    }
+    return 0;
+}
+}}
+<p>Sin <code>break</code> la ejecución "cae" al caso siguiente. <code>switch</code> solo compara enteros y caracteres, no cadenas.</p>
+<p>Ternario: <code>int mayor = (a &gt; b) ? a : b;</code></p>
+`),
+
+U('bucles', '🔁', 'Bucles', 'for, while, do-while, validación', R`
+<table><tr><th>Bucle</th><th>Cuándo</th></tr><tr><td>for</td><td>sabés cuántas veces</td></tr><tr><td>while</td><td>repetir mientras algo se cumpla (puede ser 0 veces)</td></tr><tr><td>do-while</td><td>se ejecuta al menos 1 vez (menús, validación)</td></tr></table>
+{{c
+#include <stdio.h>
+int main() {
+    int suma = 0;                 // acumulador
+    for (int i = 1; i <= 5; i++)  // inicio; condición; paso
+        suma += i;
+    printf("Suma: %d\n", suma);
+    return 0;
+}
+}}
+<h3>Validar una entrada (receta fija)</h3>
+{{c
+#include <stdio.h>
+int main() {
+    int n;
+    do {
+        printf("Ingrese N > 0: ");
+        scanf("%d", &n);
+        if (n <= 0) printf("Invalido.\n");
+    } while (n <= 0);
+    printf("N = %d\n", n);
+    return 0;
+}
+}}
+<h3>Centinela</h3>
+<p>Se leen datos hasta un valor especial ("FIN", código vacío, -1) que <b>no se cuenta</b>.</p>
+<h3>Bucles anidados</h3>
+<p>Por cada vuelta del de afuera, el de adentro corre <b>completo</b>.</p>
+{{c
+#include <stdio.h>
+int main() {
+    for (int f = 1; f <= 4; f++) {
+        for (int c = 1; c <= f; c++) printf("*");
+        printf("\n");
+    }
+    return 0;
+}
+}}
+<h3>Dígitos de un número</h3>
+<p><code>n % 10</code> saca el último dígito y <code>n / 10</code> lo borra.</p>
+`),
+
+U('funciones', '🧩', 'Funciones', 'Parámetros, retorno, paso por valor y por referencia', R`
+<p>Una función es un subprograma con nombre. La rúbrica 2026 le da hasta <b>15 de 50 puntos</b> a la modularización.</p>
+{{c
+#include <stdio.h>
+int cuadrado(int x);          // prototipo
+
+int main() {
+    printf("%d\n", cuadrado(6));
+    return 0;
+}
+
+int cuadrado(int x) {         // definición
+    return x * x;
+}
+}}
+<h3>Paso por valor vs. por referencia</h3>
+<p>Por defecto C <b>copia</b> el valor. Para modificar la variable original se pasa su <b>dirección</b> (<code>&amp;</code>) y se usa <code>*</code> adentro.</p>
+{{c
+#include <stdio.h>
+void noCambia(int x) { x = 100; }
+void cambia(int *x)  { *x = 100; }
+
+int main() {
+    int a = 1;
+    noCambia(a);
+    printf("%d\n", a);   // 1
+    cambia(&a);
+    printf("%d\n", a);   // 100
+    return 0;
+}
+}}
+<div class="box tip">Los <b>arreglos siempre se pasan "por referencia"</b>: la función modifica el original. Por eso se pasa también el tamaño: <code>void cargar(int v[], int n)</code>.</div>
+<p>Variables <b>locales</b> viven solo dentro de su bloque; las <b>globales</b> se ven en todo el archivo (usalas poco).</p>
+`),
+
+U('recursion', '🪆', 'Recursividad', 'Caso base, caso recursivo, pila de llamadas', R`
+<p>Una función es <b>recursiva</b> cuando se llama a sí misma con un problema <b>más chico</b>. Siempre necesita dos cosas:</p>
+<ol><li><b>Caso base:</b> cuándo parar (responde sin llamarse).</li><li><b>Caso recursivo:</b> cómo achicar el problema.</li></ol>
+{{c
+#include <stdio.h>
+int factorial(int n) {
+    if (n <= 1) return 1;            // caso base
+    return n * factorial(n - 1);     // caso recursivo
+}
+int main() {
+    printf("%d\n", factorial(4));
+    return 0;
+}
+}}
+<h3>La pila de llamadas</h3>
+<p><code>factorial(4)</code> queda esperando a <code>factorial(3)</code>, que espera a <code>factorial(2)</code>... Cuando se llega al caso base, las respuestas <b>vuelven en orden inverso</b>: 1 → 2 → 6 → 24. Miralo en el laboratorio de recursión.</p>
+<h3>Antes o después de la llamada</h3>
+{{c
+#include <stdio.h>
+void cuenta(int n) {
+    if (n == 0) return;
+    printf("%d ", n);     // al bajar: 3 2 1
+    cuenta(n - 1);
+    printf("%d ", n);     // al volver: 1 2 3
+}
+int main() { cuenta(3); return 0; }
+}}
+<h3>Fibonacci (dos llamadas)</h3>
+{{c
+#include <stdio.h>
+int fib(int n) {
+    if (n <= 1) return n;
+    return fib(n - 1) + fib(n - 2);
+}
+int main() { printf("%d\n", fib(6)); return 0; }
+}}
+<h3>Torres de Hanói</h3>
+<p>Mover n discos = mover n−1 al auxiliar, mover el grande, mover n−1 encima. Total: 2ⁿ − 1 movimientos.</p>
+<div class="box warn">Sin caso base (o si no avanzás hacia él) la pila se llena: <b>stack overflow</b>.</div>
+<h3>Imprimir en binario (ejemplo de clase)</h3>
+<p>Con un <code>while</code> los restos salen al revés. Con recursión primero se llama y se imprime <b>al volver</b>.</p>
+{{c
+#include <stdio.h>
+void printBin(int n) {
+    if (n == 0) return;
+    printBin(n / 2);
+    printf("%d", n % 2);
+}
+int main() { printBin(13); return 0; }
+}}
+<h3>Iterativo vs. recursivo (ejemplo de clase)</h3>
+<table><tr><th></th><th>Iterativo</th><th>Recursivo</th></tr><tr><td>Estado</td><td>variable contador</td><td>pila de llamadas</td></tr><tr><td>Termina</td><td>condición falsa</td><td>caso base</td></tr><tr><td>Memoria</td><td>constante</td><td>un nivel por llamada</td></tr></table>
+<p>Reglas de oro: se llama a sí misma, cada llamada <b>se acerca</b> al caso base y todo camino llega a una salida.</p>
+`),
+
+U('vectores', '📏', 'Vectores (arreglos)', 'Recorrer, acumular, máximo, búsqueda', R`
+<p>Muchos datos del mismo tipo bajo un nombre. Índices de <b>0 a N−1</b>.</p>
+{{c
+#include <stdio.h>
+#define N 5
+int main() {
+    int v[N] = {8, 3, 9, 1, 7};
+    int suma = 0, may = v[0], pos = 0;  // partir del primer dato real
+    for (int i = 0; i < N; i++) {
+        suma += v[i];
+        if (v[i] > may) { may = v[i]; pos = i; }
+    }
+    printf("Promedio: %.2f\n", (double)suma / N);
+    printf("Mayor: %d en posicion %d\n", may, pos);
+    return 0;
+}
+}}
+<div class="box warn"><code>for (i = 0; i &lt;= N; i++)</code> se sale del arreglo. En C real no avisa: pisa memoria ajena. Este cuaderno sí te avisa.</div>
+<h3>Máximo con empates</h3>
+<p>Dos pasadas: primero hallás el máximo, después imprimís <b>todos</b> los que lo igualan. Cayó en finales.</p>
+<h3>Vectores paralelos</h3>
+<p><code>ci[i]</code> y <code>nota[i]</code> son del mismo alumno. Si ordenás uno, tenés que mover el otro.</p>
+`),
+
+U('matrices', '▦', 'Matrices', 'Filas, columnas, diagonales', R`
+<p><code>int m[3][4]</code> = 3 filas y 4 columnas. Se recorre con dos <code>for</code>.</p>
+{{c
+#include <stdio.h>
+#define F 3
+#define C 3
+int totalFila(int m[][C], int f) {
+    int s = 0;
+    for (int c = 0; c < C; c++) s += m[f][c];
+    return s;
+}
+int main() {
+    int m[F][C] = { {1,2,3}, {4,5,6}, {7,8,9} };
+    for (int f = 0; f < F; f++) {
+        for (int c = 0; c < C; c++) printf("%4d", m[f][c]);
+        printf("  | %d\n", totalFila(m, f));
+    }
+    return 0;
+}
+}}
+<table><tr><th>Zona (n×n)</th><th>Condición</th></tr>
+<tr><td>diagonal principal</td><td>i == j</td></tr><tr><td>diagonal secundaria</td><td>i + j == n − 1</td></tr>
+<tr><td>encima de la principal</td><td>j &gt; i</td></tr><tr><td>simétrica</td><td>m[i][j] == m[j][i]</td></tr>
+<tr><td>transpuesta</td><td>t[j][i] = m[i][j]</td></tr><tr><td>rotar 90° horario</td><td>r[j][n−1−i] = m[i][j]</td></tr></table>
+<h3>Clásicos del curso</h3>
+<ul><li><b>Punto de silla:</b> mínimo de su fila y máximo de su columna.</li><li><b>Recorrido en espiral:</b> 4 límites (arriba, abajo, izquierda, derecha) que se van cerrando.</li><li><b>Balance:</b> total de la fila i − total de la columna i.</li></ul>
+<div class="box tip">Al pasar una matriz a una función, el número de <b>columnas es obligatorio</b>: <code>int m[][C]</code>.</div>
+`),
+
+U('cadenas', '🔤', 'Cadenas (strings)', "char[], '\\0', string.h", R`
+<p>En C no existe el tipo string: una cadena es un <b>arreglo de char terminado en <code>'\0'</code></b>. Para guardar "hola" hacen falta <b>5</b> lugares.</p>
+{{c
+#include <stdio.h>
+#include <string.h>
+int main() {
+    char s[] = "hola";
+    for (int i = 0; s[i] != '\0'; i++)
+        printf("%c = %d\n", s[i], s[i]);   // carácter y su ASCII
+    printf("Largo: %d\n", (int)strlen(s));
+    return 0;
+}
+}}
+<h3>Leer texto</h3>
+<ul><li><code>scanf("%s", pal);</code> → una sola palabra.</li><li><code>fgets(linea, 100, stdin);</code> → línea completa (incluye el <code>\n</code>).</li></ul>
+{{c
+#include <stdio.h>
+#include <string.h>
+int main() {
+    char linea[100];
+    fgets(linea, 100, stdin);
+    linea[strcspn(linea, "\n")] = '\0';   // quita el Enter
+    printf("[%s]\n", linea);
+    return 0;
+}
+}}
+<div class="box warn">Si antes usaste <code>scanf("%d")</code>, quedó un Enter pendiente: hacé <code>getchar();</code> antes de <code>fgets</code>.</div>
+<table><tr><th>Función</th><th>Hace</th></tr>
+<tr><td>strlen(s)</td><td>largo sin contar \0</td></tr><tr><td>strcpy(destino, origen)</td><td>copia</td></tr><tr><td>strcat(a, b)</td><td>pega b al final de a</td></tr>
+<tr><td>strcmp(a, b)</td><td>0 si son iguales; &lt;0 si a va antes</td></tr><tr><td>strchr / strstr</td><td>busca carácter / subcadena</td></tr><tr><td>strtok(s, seps)</td><td>parte en palabras</td></tr>
+<tr><td>toupper, tolower, isalpha, isdigit, isspace (ctype.h)</td><td>por carácter</td></tr><tr><td>atoi, atof (stdlib.h)</td><td>texto → número</td></tr><tr><td>sprintf / sscanf</td><td>escribir / leer de una cadena</td></tr></table>
+<div class="box warn">Nunca compares con <code>==</code> ni asignes con <code>=</code>: usá <code>strcmp</code> y <code>strcpy</code>.</div>
+<h3>Aritmética con char</h3>
+<p><code>c - '0'</code> convierte un dígito en número. <code>c - 'a'</code> da la posición en el alfabeto. Cifrado César: <code>'a' + (c - 'a' + k) % 26</code>.</p>
+<h3>Partir en palabras</h3>
+{{c
+#include <stdio.h>
+#include <string.h>
+int main() {
+    char s[] = "hola, como estas?";
+    char *p = strtok(s, " ,?");
+    while (p != NULL) {
+        printf("%s\n", p);
+        p = strtok(NULL, " ,?");   // NULL = seguir con la misma
+    }
+    return 0;
+}
+}}
+`),
+
+U('orden', '📊', 'Ordenar y buscar', 'Burbuja, selección, inserción, mezcla, binaria', R`
+<h3>Burbuja: compara vecinos, el mayor "sube" al final</h3>
+{{c
+#include <stdio.h>
+int main() {
+    int v[5] = {5, 1, 4, 2, 8}, n = 5;
+    for (int i = 0; i < n - 1; i++)
+        for (int j = 0; j < n - 1 - i; j++)
+            if (v[j] > v[j+1]) {
+                int t = v[j]; v[j] = v[j+1]; v[j+1] = t;
+            }
+    for (int i = 0; i < n; i++) printf("%d ", v[i]);
+    return 0;
+}
+}}
+<h3>Selección: busca el menor y lo pone en su lugar</h3>
+{{c
+#include <stdio.h>
+int main() {
+    int v[5] = {29, 10, 14, 37, 13}, n = 5;
+    for (int i = 0; i < n - 1; i++) {
+        int min = i;
+        for (int j = i + 1; j < n; j++)
+            if (v[j] < v[min]) min = j;
+        int t = v[i]; v[i] = v[min]; v[min] = t;
+    }
+    for (int i = 0; i < n; i++) printf("%d ", v[i]);
+    return 0;
+}
+}}
+<h3>Inserción: como ordenar cartas en la mano</h3>
+{{c
+#include <stdio.h>
+int main() {
+    int v[5] = {9, 5, 1, 4, 3}, n = 5;
+    for (int i = 1; i < n; i++) {
+        int x = v[i], j = i - 1;
+        while (j >= 0 && v[j] > x) { v[j+1] = v[j]; j--; }
+        v[j+1] = x;
+    }
+    for (int i = 0; i < n; i++) printf("%d ", v[i]);
+    return 0;
+}
+}}
+<h3>Mezcla (merge sort): dividir, ordenar cada mitad y mezclar</h3>
+{{c
+#include <stdio.h>
+void mezclar(int v[], int ini, int med, int fin) {
+    int aux[20], i = ini, j = med + 1, k = 0;
+    while (i <= med && j <= fin) aux[k++] = (v[i] <= v[j]) ? v[i++] : v[j++];
+    while (i <= med) aux[k++] = v[i++];
+    while (j <= fin) aux[k++] = v[j++];
+    for (int t = 0; t < k; t++) v[ini + t] = aux[t];
+}
+void mergeSort(int v[], int ini, int fin) {
+    if (ini >= fin) return;
+    int med = (ini + fin) / 2;
+    mergeSort(v, ini, med);
+    mergeSort(v, med + 1, fin);
+    mezclar(v, ini, med, fin);
+}
+int main() {
+    int v[6] = {6, 3, 8, 2, 7, 4};
+    mergeSort(v, 0, 5);
+    for (int i = 0; i < 6; i++) printf("%d ", v[i]);
+    return 0;
+}
+}}
+<p>Burbuja, selección e inserción hacen ~n² comparaciones. Mezcla hace ~n·log n.</p>
+<p>En la diapositiva de clase, la mezcla usa dos arreglos temporales <code>L[]</code> y <code>R[]</code> y calcula <code>mitad = inicio + (fin - inicio) / 2</code>. Es la misma idea: dividir, vencer y combinar.</p>
+<h3>Búsqueda binaria (solo si está ordenado)</h3>
+{{c
+#include <stdio.h>
+int main() {
+    int v[7] = {2, 5, 8, 12, 16, 23, 38};
+    int izq = 0, der = 6, x = 23, pos = -1;
+    while (izq <= der && pos == -1) {
+        int med = (izq + der) / 2;
+        if (v[med] == x) pos = med;
+        else if (v[med] < x) izq = med + 1;
+        else der = med - 1;
+    }
+    printf("Posicion: %d\n", pos);
+    return 0;
+}
+}}
+<h3>Shell: inserción con saltos que se achican</h3>
+{{c
+#include <stdio.h>
+int main() {
+    int v[8] = {35, 33, 42, 10, 14, 19, 27, 44}, n = 8;
+    for (int salto = n / 2; salto > 0; salto /= 2)
+        for (int i = salto; i < n; i++) {
+            int x = v[i], j = i;
+            while (j >= salto && v[j - salto] > x) { v[j] = v[j - salto]; j -= salto; }
+            v[j] = x;
+        }
+    for (int i = 0; i < n; i++) printf("%d ", v[i]);
+    return 0;
+}
+}}
+`),
+
+U('structs', '🗂', 'Registros (struct)', 'Agrupar datos, arreglos de registros', R`
+{{c
+#include <stdio.h>
+#include <string.h>
+typedef struct {
+    int ci;
+    char nombre[30];
+    double promedio;
+} Alumno;
+
+int main() {
+    Alumno a[2] = { {111, "Ana", 85.5}, {222, "Luis", 72} };
+    for (int i = 0; i < 2; i++)
+        printf("%d %-6s %.2f\n", a[i].ci, a[i].nombre, a[i].promedio);
+    return 0;
+}
+}}
+<p>Se accede con punto: <code>a[i].nombre</code>. Para copiar un registro entero alcanza con <code>=</code> (útil al ordenar). Para cadenas dentro del registro, <code>strcpy</code>.</p>
+<h3>Buscar o insertar (agrupar por categoría)</h3>
+<p>El esqueleto que apareció en 4 de 4 primeros finales: buscás la clave; si no está, la agregás; después acumulás.</p>
+{{c
+#include <stdio.h>
+#include <string.h>
+typedef struct { char ciudad[30]; int cant; } Grupo;
+
+int main() {
+    char datos[5][30] = {"Asuncion", "Luque", "Asuncion", "Luque", "Ita"};
+    Grupo g[10]; int n = 0;
+    for (int k = 0; k < 5; k++) {
+        int i = 0;
+        while (i < n && strcmp(g[i].ciudad, datos[k]) != 0) i++;
+        if (i == n) { strcpy(g[n].ciudad, datos[k]); g[n].cant = 0; n++; }
+        g[i].cant++;
+    }
+    int max = 0;
+    for (int i = 0; i < n; i++) if (g[i].cant > max) max = g[i].cant;
+    for (int i = 0; i < n; i++)
+        if (g[i].cant == max) printf("- %s (%d)\n", g[i].ciudad, max);
+    return 0;
+}
+}}
+`),
+
+U('archivos', '💾', 'Archivos de texto', 'fopen, fgets, fscanf, fprintf, fclose', R`
+<p>Un archivo guarda datos que <b>sobreviven</b> al programa. En el curso se usan archivos de <b>texto</b>, leídos en forma secuencial. Pasos fijos: <b>abrir → verificar → usar → cerrar</b>.</p>
+<table><tr><th>Modo</th><th>Significa</th></tr><tr><td>"r"</td><td>leer (debe existir)</td></tr><tr><td>"w"</td><td>escribir: <b>borra</b> lo anterior</td></tr><tr><td>"a"</td><td>agregar al final</td></tr><tr><td>"r+" "w+" "a+"</td><td>leer y escribir</td></tr></table>
+<h3>Escribir y volver a leer</h3>
+{{c
+#include <stdio.h>
+int main() {
+    FILE *f = fopen("notas.txt", "w");
+    if (f == NULL) { printf("No se pudo crear\n"); return 1; }
+    fprintf(f, "Ana 85\nLuis 72\n");
+    fclose(f);
+
+    f = fopen("notas.txt", "r");
+    if (f == NULL) return 1;
+    char nombre[20]; int nota;
+    while (fscanf(f, "%19s %d", nombre, &nota) == 2)
+        printf("%s -> %d\n", nombre, nota);
+    fclose(f);
+    return 0;
+}
+}}
+<h3>Línea por línea con fgets</h3>
+{{c
+#include <stdio.h>
+int main() {
+    FILE *f = fopen("a.txt", "w");
+    fputs("uno\ndos\ntres\n", f);
+    fclose(f);
+
+    f = fopen("a.txt", "r");
+    char linea[100]; int n = 0;
+    while (fgets(linea, sizeof(linea), f) != NULL) {
+        n++;
+        printf("%d: %s", n, linea);
+    }
+    fclose(f);
+    return 0;
+}
+}}
+<h3>Archivos separados por comas (CSV)</h3>
+{{c
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+int main() {
+    FILE *f = fopen("p.txt", "w");
+    fputs("1912912,Galaverna,Juan\n2929102,Gonzalez,Maria\n", f);
+    fclose(f);
+
+    f = fopen("p.txt", "r");
+    char linea[100];
+    while (fgets(linea, 100, f)) {
+        linea[strcspn(linea, "\n")] = '\0';
+        int ci = atoi(strtok(linea, ","));
+        char *ape = strtok(NULL, ",");
+        char *nom = strtok(NULL, ",");
+        printf("%d: %s, %s\n", ci, ape, nom);
+    }
+    fclose(f);
+    return 0;
+}
+}}
+<div class="box warn">Evitá <code>while (!feof(f))</code>: suele repetir la última línea. Poné la lectura en la condición del <code>while</code>.</div>
+<p>Carácter a carácter: <code>int c; while ((c = fgetc(f)) != EOF) ...</code></p>
+<p><b>Extra:</b> en binario se usan <code>fread</code>/<code>fwrite</code> (modos "rb", "wb"). El material del curso dice que solo se trabaja con texto, y el simulador no incluye binarios.</p>
+`),
+
+U('recetas', '🧪', 'Recetas de examen', 'Lo que conviene saber de memoria', R`
+<div class="box tip">Basadas en los patrones de exámenes anteriores. Practicalas escribiéndolas sin mirar.</div>
+<h3>Validar un rango sin que se cuelgue con letras</h3>
+{{c
+#include <stdio.h>
+#include <stdlib.h>
+int leerRango(int min, int max) {
+    int x, r, c;
+    for (;;) {
+        r = scanf("%d", &x);
+        if (r == EOF) exit(1);
+        if (r == 1 && x >= min && x <= max) return x;
+        while ((c = getchar()) != '\n' && c != EOF) { }
+        printf("Invalido (%d a %d).\n", min, max);
+    }
+}
+int main() { printf("Leido: %d\n", leerRango(1, 10)); return 0; }
+}}
+<h3>Fechas sin librerías</h3>
+{{c
+#include <stdio.h>
+int bisiesto(int a) { return (a % 4 == 0 && a % 100 != 0) || a % 400 == 0; }
+int diasMes(int a, int m) {
+    int d[12] = {31,28,31,30,31,30,31,31,30,31,30,31};
+    if (m == 2 && bisiesto(a)) return 29;
+    return d[m - 1];
+}
+int main() {
+    int a = 2024, m = 2, d = 28, sumar = 2;
+    while (sumar > 0) {
+        d++;
+        if (d > diasMes(a, m)) { d = 1; m++; if (m > 12) { m = 1; a++; } }
+        sumar--;
+    }
+    printf("%04d-%02d-%02d\n", a, m, d);
+    return 0;
+}
+}}
+<h3>Checklist antes de entregar</h3>
+<ul class="check"><li>La salida es idéntica a la del ejemplo (textos, tildes, decimales).</li><li>Valido todo dato que el enunciado restringe; los inválidos no se cuentan.</li><li>¿Qué pasa con 0 datos? ¿Divido por cero?</li><li>¿Hay empates? Máximo en una pasada, ganadores en otra.</li><li>Acumuladores reiniciados donde corresponde.</li><li>Índices con &lt;, no &lt;=.</li><li>(double) en promedios.</li><li>Funciones pedidas y comentarios.</li><li>No uso cosas no vistas en clase.</li></ul>
+`)
+];
+root.THEORY = THEORY;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+'use strict';
+/* EXS: ejercicios de práctica. EXAMS: simulacros.
+   test = {in, files, has:[textos que deben aparecer EN ORDEN], file:{name, has:[...]}} */
+(function (root) {
+const R = String.raw;
+const EXS = [], EXAMS = [];
+const ex = (u, lvl, id, title, desc, starter, sol, tests, hint) => EXS.push({ u, lvl, id, title, desc, starter, sol, tests, hint });
+const BLANK = R`#include <stdio.h>
+
+int main() {
+
+    // tu código acá
+
+    return 0;
+}
+`;
+const T = (inp, ...has) => ({ in: inp, has });
+
+/* ---- tipos y condicionales ---- */
+ex('tipos', 1, 'area', 'Área y perímetro', 'Leé base y altura (enteros) e imprimí <code>Area: X</code> y <code>Perimetro: Y</code>.', BLANK,
+R`#include <stdio.h>
+int main() {
+    int b, h;
+    scanf("%d %d", &b, &h);
+    printf("Area: %d\n", b * h);
+    printf("Perimetro: %d\n", 2 * (b + h));
+    return 0;
+}`, [T('4 5', 'Area: 20', 'Perimetro: 18'), T('7 3', 'Area: 21', 'Perimetro: 20')], 'Dos scanf (o uno con "%d %d") y dos printf.');
+
+ex('tipos', 1, 'tiempo', 'Segundos a h:m:s', 'Leé una cantidad de segundos e imprimí <code>H:MM:SS</code> (minutos y segundos con dos cifras).', BLANK,
+R`#include <stdio.h>
+int main() {
+    int s;
+    scanf("%d", &s);
+    printf("%d:%02d:%02d\n", s / 3600, (s % 3600) / 60, s % 60);
+    return 0;
+}`, [T('3725', '1:02:05'), T('59', '0:00:59')], 'Usá / y %. Para dos cifras: %02d.');
+
+ex('cond', 1, 'mayor3', 'Mayor de tres', 'Leé tres enteros e imprimí <code>Mayor: X</code>.', BLANK,
+R`#include <stdio.h>
+int main() {
+    int a, b, c, m;
+    scanf("%d %d %d", &a, &b, &c);
+    m = a;
+    if (b > m) m = b;
+    if (c > m) m = c;
+    printf("Mayor: %d\n", m);
+    return 0;
+}`, [T('3 9 5', 'Mayor: 9'), T('-4 -2 -8', 'Mayor: -2'), T('7 7 1', 'Mayor: 7')], 'Suponé que el primero es el mayor y andá corrigiendo.');
+
+ex('cond', 2, 'prestamo', 'Préstamo personal (1er parcial 2026)', 'Leé en este orden: ingreso, gastos, antigüedad (meses) y monto. Préstamo a 12 meses con 15% de interés simple anual: <code>cuota = monto * 1.15 / 12</code>. La cuota no puede superar el 40% de (ingreso − gastos). Evaluá en orden: antigüedad &lt; 6 → <code>RECHAZADO por Antiguedad</code>; ingreso &lt; 2800000 → <code>RECHAZADO por Ingreso</code>; cuota mayor al máximo → <code>RECHAZADO por Capacidad de Pago</code>; si no <code>APROBADO</code>.', BLANK,
+R`#include <stdio.h>
+int main() {
+    double ingreso, gastos, monto, cuota, maxima;
+    int antiguedad;
+    scanf("%lf %lf %d %lf", &ingreso, &gastos, &antiguedad, &monto);
+    cuota = monto * 1.15 / 12;
+    maxima = (ingreso - gastos) * 0.40;
+    if (antiguedad < 6) printf("RECHAZADO por Antiguedad\n");
+    else if (ingreso < 2800000) printf("RECHAZADO por Ingreso\n");
+    else if (cuota > maxima) printf("RECHAZADO por Capacidad de Pago\n");
+    else printf("APROBADO\n");
+    return 0;
+}`, [T('5000000 1000000 12 6000000', 'APROBADO'), T('5000000 1000000 3 6000000', 'RECHAZADO por Antiguedad'), T('2000000 0 12 100000', 'RECHAZADO por Ingreso'), T('3000000 2000000 12 12000000', 'RECHAZADO por Capacidad')], 'Escalera else if en el mismo orden del enunciado. Usá double.');
+
+/* ---- bucles ---- */
+ex('bucles', 1, 'sumapares', 'Suma de pares', 'Leé N e imprimí la suma de los números pares entre 1 y N: <code>Suma: X</code>.', BLANK,
+R`#include <stdio.h>
+int main() {
+    int n, s = 0;
+    scanf("%d", &n);
+    for (int i = 2; i <= n; i += 2) s += i;
+    printf("Suma: %d\n", s);
+    return 0;
+}`, [T('10', 'Suma: 30'), T('1', 'Suma: 0'), T('7', 'Suma: 12')], 'Podés avanzar de 2 en 2.');
+
+ex('bucles', 1, 'centinela', 'Promedio con centinela', 'Leé enteros positivos hasta que venga -1. Imprimí <code>Cantidad: C</code> y <code>Promedio: P</code> (2 decimales). Si no hay datos, imprimí <code>Sin datos</code>.', BLANK,
+R`#include <stdio.h>
+int main() {
+    int x, c = 0, s = 0;
+    scanf("%d", &x);
+    while (x != -1) {
+        s += x; c++;
+        scanf("%d", &x);
+    }
+    if (c == 0) printf("Sin datos\n");
+    else printf("Cantidad: %d\nPromedio: %.2f\n", c, (double)s / c);
+    return 0;
+}`, [T('5 6 8 -1', 'Cantidad: 3', 'Promedio: 6.33'), T('-1', 'Sin datos')], 'Leé una vez antes del while y otra al final del cuerpo.');
+
+ex('bucles', 2, 'primo', '¿Es primo?', 'Leé un entero y mostrá <code>ES PRIMO</code> o <code>NO ES PRIMO</code>.', BLANK,
+R`#include <stdio.h>
+int main() {
+    int n, primo = 1;
+    scanf("%d", &n);
+    if (n < 2) primo = 0;
+    for (int i = 2; i * i <= n; i++)
+        if (n % i == 0) primo = 0;
+    if (primo) printf("ES PRIMO\n");
+    else printf("NO ES PRIMO\n");
+    return 0;
+}`, [{ in: '13', has: ['ES PRIMO'], not: ['NO ES PRIMO'] }, T('15', 'NO ES PRIMO'), T('1', 'NO ES PRIMO'), T('49', 'NO ES PRIMO')], 'Alcanza con probar divisores hasta la raíz de n. Cuidado con 0 y 1.');
+
+ex('bucles', 2, 'amigos', 'Números amigos (1er parcial 2026)', 'Leé A y B. Si alguno no es positivo o son iguales, imprimí <code>Datos invalidos</code>. Si no, <code>SON AMIGOS</code> o <code>NO SON AMIGOS</code> (la suma de divisores propios de cada uno da el otro).', R`#include <stdio.h>
+
+int sumaDivisores(int n) {
+    // completar
+    return 0;
+}
+
+int main() {
+
+    return 0;
+}
+`,
+R`#include <stdio.h>
+int sumaDivisores(int n) {
+    int s = 0;
+    for (int i = 1; i <= n / 2; i++)
+        if (n % i == 0) s += i;
+    return s;
+}
+int main() {
+    int a, b;
+    scanf("%d %d", &a, &b);
+    if (a <= 0 || b <= 0 || a == b) printf("Datos invalidos\n");
+    else if (sumaDivisores(a) == b && sumaDivisores(b) == a) printf("SON AMIGOS\n");
+    else printf("NO SON AMIGOS\n");
+    return 0;
+}`, [{ in: '220 284', has: ['SON AMIGOS'], not: ['NO SON'] }, T('10 20', 'NO SON AMIGOS'), T('6 6', 'Datos invalidos'), T('-1 5', 'Datos invalidos')], 'Una función que sume divisores propios, usada dos veces.');
+
+/* ---- funciones ---- */
+const withMain = (fn, main) => R`#include <stdio.h>
+#include <string.h>
+
+${fn}
+
+int main() {
+${main}
+    return 0;
+}
+`;
+const fnEx = (u, lvl, id, title, desc, stub, good, main, has, hint) =>
+  ex(u, lvl, id, title, desc + ' <i>El main ya está hecho: completá solo la función.</i>', withMain(stub, main), withMain(good, main), [{ in: '', has }], hint);
+
+fnEx('funciones', 1, 'intercambio', 'Intercambiar dos variables', 'Escribí <code>intercambiar</code> para que cambie los valores de las variables originales.',
+R`void intercambiar(int *a, int *b) {
+    // completar
+}`, R`void intercambiar(int *a, int *b) {
+    int t = *a;
+    *a = *b;
+    *b = t;
+}`, R`    int x = 3, y = 8;
+    intercambiar(&x, &y);
+    printf("x=%d y=%d\n", x, y);`, ['x=8 y=3'], 'Variable temporal y usá *a, *b.');
+
+fnEx('funciones', 2, 'digitos', 'Dígito verificador RUC (final 2023)', 'Multiplicá los dígitos de derecha a izquierda por 2,3,4,5,6,7,2,3… y sumá. d = 11 − (suma % 11). Si d es 11 retorná 0 (el 10 se retorna como 10).',
+R`int verificador(int ruc) {
+    // completar
+    return -1;
+}`, R`int verificador(int ruc) {
+    int p = 0, peso = 2;
+    while (ruc > 0) {
+        p += (ruc % 10) * peso;
+        ruc /= 10;
+        peso = (peso == 7) ? 2 : peso + 1;
+    }
+    int d = 11 - p % 11;
+    if (d == 11) return 0;
+    return d;
+}`, R`    printf("%d %d\n", verificador(7011105), verificador(6));`, ['5 10'], '% 10 saca el dígito, / 10 lo borra. El peso vuelve a 2 después de 7.');
+
+/* ---- recursión ---- */
+fnEx('recursion', 1, 'rsuma', 'Suma recursiva 1..n', 'Retorná 1+2+…+n sin usar bucles.',
+R`int suma(int n) {
+    // completar
+    return 0;
+}`, R`int suma(int n) {
+    if (n <= 0) return 0;
+    return n + suma(n - 1);
+}`, R`    printf("%d %d %d\n", suma(5), suma(100), suma(0));`, ['15 5050 0'], 'Caso base: n <= 0. Recursivo: n + suma(n-1).');
+
+fnEx('recursion', 1, 'rfib', 'Fibonacci recursivo', 'F(0)=0, F(1)=1, F(n)=F(n−1)+F(n−2).',
+R`int fibonacci(int n) {
+    // completar
+    return 0;
+}`, R`int fibonacci(int n) {
+    if (n <= 1) return n;
+    return fibonacci(n - 1) + fibonacci(n - 2);
+}`, R`    printf("%d %d %d %d\n", fibonacci(0), fibonacci(1), fibonacci(6), fibonacci(10));`, ['0 1 8 55'], 'El caso base retorna el propio n.');
+
+fnEx('recursion', 2, 'rpot', 'Potencia recursiva', '<code>potencia(b, e)</code> con e ≥ 0.',
+R`int potencia(int b, int e) {
+    // completar
+    return 0;
+}`, R`int potencia(int b, int e) {
+    if (e == 0) return 1;
+    return b * potencia(b, e - 1);
+}`, R`    printf("%d %d %d\n", potencia(2, 10), potencia(5, 0), potencia(3, 4));`, ['1024 1 81'], 'Cualquier número a la 0 es 1.');
+
+fnEx('recursion', 2, 'rinv', 'Invertir cadena (in situ)', 'Intercambiá los extremos y llamate con <code>inicio+1</code> y <code>fin−1</code>.',
+R`void invertir(char s[], int inicio, int fin) {
+    // completar
+}`, R`void invertir(char s[], int inicio, int fin) {
+    if (inicio >= fin) return;
+    char t = s[inicio];
+    s[inicio] = s[fin];
+    s[fin] = t;
+    invertir(s, inicio + 1, fin - 1);
+}`, R`    char a[] = "abc", b[] = "recursion";
+    invertir(a, 0, strlen(a) - 1);
+    invertir(b, 0, strlen(b) - 1);
+    printf("%s %s\n", a, b);`, ['cba noisrucer'], 'Caso base: inicio >= fin.');
+
+fnEx('recursion', 3, 'hanoi', 'Torres de Hanói', 'Imprimí cada movimiento como <code>A->C</code> (uno por línea).',
+R`void hanoi(int n, char origen, char destino, char aux) {
+    // completar
+}`, R`void hanoi(int n, char origen, char destino, char aux) {
+    if (n == 1) {
+        printf("%c->%c\n", origen, destino);
+        return;
+    }
+    hanoi(n - 1, origen, aux, destino);
+    printf("%c->%c\n", origen, destino);
+    hanoi(n - 1, aux, destino, origen);
+}`, R`    hanoi(3, 'A', 'C', 'B');`, ['A->C A->B C->B A->C B->A B->C A->C'], 'n-1 al auxiliar, el grande al destino, n-1 encima.');
+
+fnEx('recursion', 3, 'rbin', 'Búsqueda binaria recursiva', 'Retorná la posición de x en el vector ordenado, o -1.',
+R`int buscar(int v[], int izq, int der, int x) {
+    // completar
+    return -1;
+}`, R`int buscar(int v[], int izq, int der, int x) {
+    if (izq > der) return -1;
+    int med = (izq + der) / 2;
+    if (v[med] == x) return med;
+    if (v[med] < x) return buscar(v, med + 1, der, x);
+    return buscar(v, izq, med - 1, x);
+}`, R`    int v[7] = {2, 5, 8, 12, 16, 23, 38};
+    printf("%d %d %d\n", buscar(v, 0, 6, 23), buscar(v, 0, 6, 2), buscar(v, 0, 6, 7));`, ['5 0 -1'], 'Dos casos base: no hay elementos, o lo encontraste.');
+
+fnEx('recursion', 2, 'rbinario', 'Imprimir en binario (clase)', 'Imprimí n &gt; 0 en binario usando recursión.',
+R`void printBin(int n) {
+    // completar
+}`, R`void printBin(int n) {
+    if (n == 0) return;
+    printBin(n / 2);
+    printf("%d", n % 2);
+}`, R`    printBin(13); printf(" "); printBin(8);`, ['1101 1000'], 'Llamá primero con n / 2 e imprimí el resto después.');
+
+/* ---- vectores y matrices ---- */
+ex('vectores', 1, 'sobreprom', 'Mayores al promedio', 'Leé N (≤ 50) y luego N enteros. Imprimí <code>Promedio: P</code> (2 dec.) y <code>Sobre el promedio: C</code>.', BLANK,
+R`#include <stdio.h>
+int main() {
+    int n, v[50], s = 0, c = 0;
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) { scanf("%d", &v[i]); s += v[i]; }
+    double p = (double)s / n;
+    for (int i = 0; i < n; i++) if (v[i] > p) c++;
+    printf("Promedio: %.2f\nSobre el promedio: %d\n", p, c);
+    return 0;
+}`, [T('4 10 20 30 40', 'Promedio: 25.00', 'Sobre el promedio: 2'), T('3 5 5 5', 'Promedio: 5.00', 'Sobre el promedio: 0')], 'Necesitás dos pasadas: por eso se guarda en un vector.');
+
+fnEx('orden', 2, 'burbuja', 'Ordenar descendente', 'Ordená de mayor a menor.',
+R`void ordenar(int v[], int n) {
+    // completar
+}`, R`void ordenar(int v[], int n) {
+    for (int i = 0; i < n - 1; i++)
+        for (int j = 0; j < n - 1 - i; j++)
+            if (v[j] < v[j + 1]) {
+                int t = v[j]; v[j] = v[j + 1]; v[j + 1] = t;
+            }
+}`, R`    int v[6] = {4, 9, 1, 7, 9, 3};
+    ordenar(v, 6);
+    for (int i = 0; i < 6; i++) printf("%d ", v[i]);`, ['9 9 7 4 3 1'], 'Burbuja cambiando > por <.');
+
+ex('vectores', 2, 'empates', 'Máximo con empates', 'Leé N (≤ 50) y N enteros. Imprimí <code>Maximo: M</code> y luego <code>Posiciones: …</code> (todas, contando desde 1, separadas por espacio).', BLANK,
+R`#include <stdio.h>
+int main() {
+    int n, v[50];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) scanf("%d", &v[i]);
+    int m = v[0];
+    for (int i = 1; i < n; i++) if (v[i] > m) m = v[i];
+    printf("Maximo: %d\nPosiciones:", m);
+    for (int i = 0; i < n; i++) if (v[i] == m) printf(" %d", i + 1);
+    printf("\n");
+    return 0;
+}`, [T('5 3 9 2 9 1', 'Maximo: 9', 'Posiciones: 2 4'), T('3 -5 -2 -9', 'Maximo: -2', 'Posiciones: 2')], 'No arranques el máximo en 0.');
+
+ex('matrices', 2, 'totales', 'Totales por fila y columna', 'Leé una matriz 3×3. Imprimí <code>Filas: a b c</code> y <code>Columnas: d e f</code> con las sumas.', BLANK,
+R`#include <stdio.h>
+int main() {
+    int m[3][3];
+    for (int i = 0; i < 3; i++)
+        for (int j = 0; j < 3; j++) scanf("%d", &m[i][j]);
+    printf("Filas:");
+    for (int i = 0; i < 3; i++) {
+        int s = 0;
+        for (int j = 0; j < 3; j++) s += m[i][j];
+        printf(" %d", s);
+    }
+    printf("\nColumnas:");
+    for (int j = 0; j < 3; j++) {
+        int s = 0;
+        for (int i = 0; i < 3; i++) s += m[i][j];
+        printf(" %d", s);
+    }
+    printf("\n");
+    return 0;
+}`, [T('1 2 3 4 5 6 7 8 9', 'Filas: 6 15 24', 'Columnas: 12 15 18')], 'El acumulador se reinicia en cada fila.');
+
+fnEx('matrices', 3, 'espiral', 'Recorrido en espiral', 'Imprimí una matriz 3×4 en espiral horaria empezando arriba a la izquierda.',
+R`void espiral(int m[][4], int filas, int cols) {
+    // completar
+}`, R`void espiral(int m[][4], int filas, int cols) {
+    int a = 0, b = filas - 1, i = 0, d = cols - 1;
+    while (a <= b && i <= d) {
+        for (int c = i; c <= d; c++) printf("%d ", m[a][c]);
+        a++;
+        for (int f = a; f <= b; f++) printf("%d ", m[f][d]);
+        d--;
+        if (a <= b) {
+            for (int c = d; c >= i; c--) printf("%d ", m[b][c]);
+            b--;
+        }
+        if (i <= d) {
+            for (int f = b; f >= a; f--) printf("%d ", m[f][i]);
+            i++;
+        }
+    }
+}`, R`    int m[3][4] = { {1,2,3,4}, {5,6,7,8}, {9,10,11,12} };
+    espiral(m, 3, 4);`, ['1 2 3 4 8 12 11 10 9 5 6 7'], '4 límites; antes de las vueltas de abajo y de la izquierda, verificá que no se hayan cruzado.');
+
+/* ---- cadenas ---- */
+fnEx('cadenas', 1, 'vocales', 'Contar vocales', 'Retorná cuántas vocales (mayúsculas o minúsculas) tiene la cadena.',
+R`int vocales(char s[]) {
+    // completar
+    return 0;
+}`, R`int vocales(char s[]) {
+    int c = 0;
+    for (int i = 0; s[i] != '\0'; i++)
+        if (strchr("aeiouAEIOU", s[i]) != NULL) c++;
+    return c;
+}`, R`    printf("%d %d %d\n", vocales("la casa de papel es larga"), vocales("AEIou"), vocales("xyz"));`, ['9 5 0'], "Recorré hasta '\\0'. strchr sirve para ver si el carácter está en \"aeiouAEIOU\".");
+
+ex('cadenas', 2, 'palindromo', 'Palíndromo de frase', 'Leé una línea. Ignorando espacios y mayúsculas, imprimí <code>Palindromo: Si</code> o <code>Palindromo: No</code>.', BLANK,
+R`#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+int main() {
+    char s[101], l[101];
+    int n = 0;
+    fgets(s, 101, stdin);
+    s[strcspn(s, "\n")] = '\0';
+    for (int i = 0; s[i]; i++)
+        if (s[i] != ' ') l[n++] = tolower(s[i]);
+    int es = 1;
+    for (int i = 0; i < n / 2; i++)
+        if (l[i] != l[n - 1 - i]) es = 0;
+    printf("Palindromo: %s\n", es ? "Si" : "No");
+    return 0;
+}`, [T('Anita lava la tina', 'Palindromo: Si'), T('la casa', 'Palindromo: No')], 'Primero armá una copia sin espacios y en minúsculas.');
+
+ex('cadenas', 3, 'cifrado', 'Cifrado por posición (final 2023)', 'Leé una línea. Cada <b>minúscula</b> avanza tantas letras como su posición (1,2,3…) dentro de su palabra. Imprimí el resultado.', BLANK,
+R`#include <stdio.h>
+#include <string.h>
+int main() {
+    char t[200];
+    int pos = 0;
+    fgets(t, 200, stdin);
+    t[strcspn(t, "\n")] = '\0';
+    for (int i = 0; t[i] != '\0'; i++) {
+        if (t[i] == ' ') pos = 0;
+        else {
+            pos++;
+            if (t[i] >= 'a' && t[i] <= 'z')
+                t[i] = 'a' + (t[i] - 'a' + pos) % 26;
+        }
+    }
+    printf("%s\n", t);
+    return 0;
+}`, [T('No hay viento Favorable', 'Nq icb wkhryu Fcyswgitn'), T('abc zz', 'bdf ab')], 'El contador de posición vuelve a 0 en cada espacio y cuenta también mayúsculas y signos.');
+
+ex('cadenas', 3, 'tokens', 'Separar palabras (final 2022)', 'Leé dos líneas: la primera con caracteres especiales y la segunda con un texto. Imprimí cada palabra en una línea (separan los especiales y el espacio).', BLANK,
+R`#include <stdio.h>
+#include <string.h>
+int main() {
+    char esp[50], t[200];
+    fgets(esp, 50, stdin);
+    esp[strcspn(esp, "\n")] = '\0';
+    strcat(esp, " ");
+    fgets(t, 200, stdin);
+    t[strcspn(t, "\n")] = '\0';
+    char *p = strtok(t, esp);
+    while (p != NULL) {
+        puts(p);
+        p = strtok(NULL, esp);
+    }
+    return 0;
+}`, [{ in: ',.;?\nhola, como estas? ... espero bien', has: ['hola como estas espero bien'], not: [',', '?'] }], 'Agregá el espacio a la lista de separadores y usá strtok.');
+
+/* ---- structs y archivos ---- */
+ex('structs', 3, 'ranking', 'Ranking de alumnos', 'Leé N y luego por alumno: CI, nota1, nota2. Imprimí por línea <code>CI promedio</code> (2 dec.) ordenado por promedio descendente y, si empatan, CI ascendente.', BLANK,
+R`#include <stdio.h>
+typedef struct { int ci; double prom; } Alumno;
+int main() {
+    Alumno a[50], t;
+    int n, x, y;
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) {
+        scanf("%d %d %d", &a[i].ci, &x, &y);
+        a[i].prom = (x + y) / 2.0;
+    }
+    for (int i = 0; i < n - 1; i++)
+        for (int j = 0; j < n - 1 - i; j++)
+            if (a[j].prom < a[j+1].prom || (a[j].prom == a[j+1].prom && a[j].ci > a[j+1].ci)) {
+                t = a[j]; a[j] = a[j+1]; a[j+1] = t;
+            }
+    for (int i = 0; i < n; i++) printf("%d %.2f\n", a[i].ci, a[i].prom);
+    return 0;
+}`, [T('5 3100 80 90 2500 70 100 4100 60 50 1200 90 70 5000 55 55', '2500 85.00', '3100 85.00', '1200 80.00', '4100 55.00', '5000 55.00')], 'Struct + burbuja con condición doble; intercambiás el struct entero.');
+
+ex('archivos', 1, 'lineas', 'Contar líneas y caracteres', 'Abrí <code>datos.txt</code>. Imprimí <code>Lineas: L</code> y <code>Caracteres: C</code> (sin contar los saltos de línea). Si no existe, imprimí <code>Error</code>.', BLANK,
+R`#include <stdio.h>
+int main() {
+    FILE *f = fopen("datos.txt", "r");
+    if (f == NULL) { printf("Error\n"); return 1; }
+    int c, lineas = 0, car = 0;
+    while ((c = fgetc(f)) != EOF) {
+        if (c == '\n') lineas++;
+        else car++;
+    }
+    fclose(f);
+    printf("Lineas: %d\nCaracteres: %d\n", lineas, car);
+    return 0;
+}`, [{ in: '', files: { 'datos.txt': 'hola\nmundo\nc\n' }, has: ['Lineas: 3', 'Caracteres: 10'] }, { in: '', files: {}, has: ['Error'] }], 'fgetc retorna EOF al final; guardalo en un int.');
+
+ex('archivos', 2, 'aprobados', 'Filtrar a otro archivo', '<code>notas.txt</code> tiene líneas <code>nombre nota</code>. Copiá a <code>aprobados.txt</code> las de nota ≥ 60 (mismo formato) e imprimí <code>Aprobados: N</code>.', BLANK,
+R`#include <stdio.h>
+int main() {
+    FILE *in = fopen("notas.txt", "r");
+    if (in == NULL) { printf("Error\n"); return 1; }
+    FILE *out = fopen("aprobados.txt", "w");
+    if (out == NULL) { fclose(in); return 1; }
+    char nombre[30];
+    int nota, n = 0;
+    while (fscanf(in, "%29s %d", nombre, &nota) == 2)
+        if (nota >= 60) { fprintf(out, "%s %d\n", nombre, nota); n++; }
+    fclose(in);
+    fclose(out);
+    printf("Aprobados: %d\n", n);
+    return 0;
+}`, [{ in: '', files: { 'notas.txt': 'Ana 85\nLuis 40\nMarta 60\n' }, has: ['Aprobados: 2'], file: { name: 'aprobados.txt', has: ['Ana 85', 'Marta 60'], not: ['Luis'] } }], 'Dos FILE*, uno "r" y otro "w". La condición del while es fscanf(...) == 2.');
+
+ex('archivos', 3, 'csv', 'Ventas desde CSV', '<code>ventas.txt</code> tiene líneas <code>vendedor,monto</code>. Imprimí <code>Total: T</code> y <code>Mayor venta: vendedor (monto)</code>.', BLANK,
+R`#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+int main() {
+    FILE *f = fopen("ventas.txt", "r");
+    if (f == NULL) { printf("Error\n"); return 1; }
+    char linea[100], mejor[30] = "";
+    int total = 0, max = -1;
+    while (fgets(linea, 100, f) != NULL) {
+        char *nom = strtok(linea, ",");
+        int m = atoi(strtok(NULL, ",\n"));
+        total += m;
+        if (m > max) { max = m; strcpy(mejor, nom); }
+    }
+    fclose(f);
+    printf("Total: %d\nMayor venta: %s (%d)\n", total, mejor, max);
+    return 0;
+}`, [{ in: '', files: { 'ventas.txt': 'Ana,300\nLuis,950\nSol,120\n' }, has: ['Total: 1370', 'Mayor venta: Luis (950)'] }], 'fgets + strtok + atoi.');
+
+/* ============ SIMULACROS ============ */
+const tema = (title, desc, tests, sol, starter) => ({ title, desc, tests, sol, starter: starter || BLANK });
+const exam = (id, title, note, temas) => EXAMS.push({ id, title, note, temas });
+const S = id => EXS.find(e => e.id === id);
+
+exam('s3', 'Simulacro 3 · 2º final 2026 (predicho)', 'El más parecido a lo que viene. 60 min por tema.', [
+tema('Tema I · Dígito verificador de matrícula', 'Dígitos de derecha a izquierda por los pesos 3,5,7,3,5,7…; sumar. Si la suma es múltiplo de 10 el dígito es 0; si no, 10 − (suma % 10). Leé M y luego M pares (código, dígito). Validá código &gt; 0 y dígito 0..9. Por cada par imprimí <code>483920-0: VALIDO</code> o <code>12345-4: INVALIDO (correcto: 3)</code>. Al final <code>Pares validos: X de M</code>.',
+ [T('3 483920 0 7011105 9 12345 4', '483920-0: VALIDO', '7011105-9: VALIDO', '12345-4: INVALIDO (correcto: 3)', 'Pares validos: 2 de 3')],
+R`#include <stdio.h>
+// Calcula el digito verificador con pesos 3,5,7
+int digito(int cod) {
+    int pesos[3] = {3, 5, 7}, i = 0, s = 0;
+    while (cod > 0) {
+        s += (cod % 10) * pesos[i % 3];
+        cod /= 10;
+        i++;
+    }
+    return (10 - s % 10) % 10;
+}
+int main() {
+    int m, cod, d, ok = 0;
+    do { scanf("%d", &m); } while (m <= 0);
+    for (int k = 0; k < m; k++) {
+        do { scanf("%d %d", &cod, &d); } while (cod <= 0 || d < 0 || d > 9);
+        if (digito(cod) == d) { printf("%d-%d: VALIDO\n", cod, d); ok++; }
+        else printf("%d-%d: INVALIDO (correcto: %d)\n", cod, d, digito(cod));
+    }
+    printf("Pares validos: %d de %d\n", ok, m);
+    return 0;
+}`),
+tema('Tema II · Red de rutas', 'Leé n (2..10) y una matriz n×n de distancias (0 = sin ruta). Imprimí <code>Conexiones: C1=3 C2=2 …</code> (por filas), <code>Mas conectadas: 1, 3 (3 rutas)</code>, <code>Ruta mas corta: 3 - 4 (5 km)</code> (primera por filas) y <code>Matriz simetrica: SI/NO</code>.',
+ [T('4 0 10 40 25 10 0 15 0 40 15 0 5 25 0 5 0', 'C1=3 C2=2 C3=3 C4=2', 'Mas conectadas: 1, 3 (3 rutas)', 'Ruta mas corta: 3 - 4 (5 km)', 'Matriz simetrica: SI'), T('2 0 7 0 0', 'C1=1 C2=0', 'Mas conectadas: 1 (1 rutas)', '1 - 2 (7 km)', 'Matriz simetrica: NO')],
+R`#include <stdio.h>
+int main() {
+    int n, d[10][10], con[10];
+    do { scanf("%d", &n); } while (n < 2 || n > 10);
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++)
+            do { scanf("%d", &d[i][j]); } while (d[i][j] < 0);
+    int max = 0, corta = 0, fi = 0, co = 0, sim = 1;
+    printf("Conexiones:");
+    for (int i = 0; i < n; i++) {
+        con[i] = 0;
+        for (int j = 0; j < n; j++) {
+            if (d[i][j] > 0) {
+                con[i]++;
+                if (corta == 0 || d[i][j] < corta) { corta = d[i][j]; fi = i; co = j; }
+            }
+            if (d[i][j] != d[j][i]) sim = 0;
+        }
+        printf(" C%d=%d", i + 1, con[i]);
+        if (con[i] > max) max = con[i];
+    }
+    printf("\nMas conectadas: ");
+    int primero = 1;
+    for (int i = 0; i < n; i++)
+        if (con[i] == max) {
+            if (!primero) printf(", ");
+            printf("%d", i + 1);
+            primero = 0;
+        }
+    printf(" (%d rutas)\n", max);
+    if (corta > 0) printf("Ruta mas corta: %d - %d (%d km)\n", fi + 1, co + 1, corta);
+    else printf("No hay rutas\n");
+    printf("Matriz simetrica: %s\n", sim ? "SI" : "NO");
+    return 0;
+}`)]);
+
+exam('f24', '2º final 2024 y 2022, en C', 'Balance comercial (2024) y acta de examen (2022).', [
+tema('Tema I · Balance comercial', 'Leé n (2..10) y la matriz de comercio n×n. Balance de la ciudad i = suma de su fila − suma de su columna. Imprimí <code>Ciudad 1: 4</code> por cada una y <code>Mejor balance: 1 3</code> (todas las empatadas).',
+ [T('3 0 10 5 7 0 3 4 8 0', 'Ciudad 1: 4', 'Ciudad 2: -8', 'Ciudad 3: 4', 'Mejor balance: 1 3')],
+R`#include <stdio.h>
+int main() {
+    int n, m[10][10], bal[10];
+    do { scanf("%d", &n); } while (n < 2 || n > 10);
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++) scanf("%d", &m[i][j]);
+    for (int i = 0; i < n; i++) {
+        bal[i] = 0;
+        for (int j = 0; j < n; j++) bal[i] += m[i][j] - m[j][i];
+        printf("Ciudad %d: %d\n", i + 1, bal[i]);
+    }
+    int max = bal[0];
+    for (int i = 1; i < n; i++) if (bal[i] > max) max = bal[i];
+    printf("Mejor balance:");
+    for (int i = 0; i < n; i++) if (bal[i] == max) printf(" %d", i + 1);
+    printf("\n");
+    return 0;
+}`),
+tema('Tema II · Acta de examen', 'Leé la cantidad y por alumno: CI, apellido (una palabra), PP y EF. EF = 0 es ausente (nota <code>A</code>). Puntaje = 0.6·PP + 0.4·EF redondeado hacia arriba desde 0,5. Escala: 0-59→1, 60-70→2, 71-80→3, 81-90→4, 91-100→5. Imprimí <code>CI apellido nota</code>, y al final <code>Aprobados: a</code>, <code>Reprobados: r</code>, <code>Ausentes: x</code> y <code>% aprobados: 66.67</code> (sobre presentes).',
+ [T('4 111 Aguero 97 86 121 Cubas 68 82 131 Lopez 59 0 141 Munoz 49 50', '111 Aguero 5', '121 Cubas 3', '131 Lopez A', '141 Munoz 1', 'Aprobados: 2', 'Reprobados: 1', 'Ausentes: 1', '% aprobados: 66.67')],
+R`#include <stdio.h>
+// Nota segun la escala
+int nota(int pp, int ef) {
+    int p = (int)(0.6 * pp + 0.4 * ef + 0.5);
+    if (p >= 91) return 5;
+    if (p >= 81) return 4;
+    if (p >= 71) return 3;
+    if (p >= 60) return 2;
+    return 1;
+}
+int main() {
+    int n, ci, pp, ef, apr = 0, rep = 0, aus = 0;
+    char ape[30];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) {
+        scanf("%d %29s %d %d", &ci, ape, &pp, &ef);
+        if (ef == 0) { printf("%d %s A\n", ci, ape); aus++; }
+        else {
+            int x = nota(pp, ef);
+            printf("%d %s %d\n", ci, ape, x);
+            if (x >= 2) apr++; else rep++;
+        }
+    }
+    printf("Aprobados: %d\nReprobados: %d\nAusentes: %d\n", apr, rep, aus);
+    if (apr + rep > 0)
+        printf("%% aprobados: %.2f\n", apr * 100.0 / (apr + rep));
+    return 0;
+}`)]);
+
+exam('s2', 'Simulacro 2 · estilo 1er final', 'Registros con agrupación y análisis de frase.', [
+tema('Tema I · Reporte de ventas', 'Leé ventas (<code>vendedor producto monto</code>) hasta que el vendedor sea <code>FIN</code>. Monto ≤ 0 → <code>Registro invalido</code> y no cuenta. Imprimí <code>Ventas validas: n</code>, <code>Monto total: t</code>, <code>Promedio por venta: p</code> (2 dec.) y bajo <code>Vendedor(es) con mayor monto:</code> todos los empatados como <code>- Ana (4700000)</code>.',
+ [T('Ana Notebook 4500000 Luis Mouse 300000 Ana Teclado 200000 Marta Monitor 2500000 Luis Notebook 4400000 Marta Cable -5 FIN', 'Registro invalido', 'Ventas validas: 5', 'Monto total: 11900000', 'Promedio por venta: 2380000.00', '- Ana (4700000)', '- Luis (4700000)')],
+R`#include <stdio.h>
+#include <string.h>
+typedef struct { char nombre[30]; int total; } Vendedor;
+int main() {
+    Vendedor v[20];
+    char nom[30], prod[30];
+    int monto, n = 0, validas = 0, total = 0;
+    scanf("%29s", nom);
+    while (strcmp(nom, "FIN") != 0) {
+        scanf("%29s %d", prod, &monto);
+        if (monto <= 0) printf("Registro invalido: %s %s %d\n", nom, prod, monto);
+        else {
+            int i = 0;
+            while (i < n && strcmp(v[i].nombre, nom) != 0) i++;
+            if (i == n && n < 20) { strcpy(v[n].nombre, nom); v[n].total = 0; n++; }
+            if (i < n) v[i].total += monto;
+            validas++;
+            total += monto;
+        }
+        scanf("%29s", nom);
+    }
+    printf("Ventas validas: %d\nMonto total: %d\n", validas, total);
+    if (validas > 0) printf("Promedio por venta: %.2f\n", (double)total / validas);
+    int max = 0;
+    for (int i = 0; i < n; i++) if (v[i].total > max) max = v[i].total;
+    printf("Vendedor(es) con mayor monto:\n");
+    for (int i = 0; i < n; i++)
+        if (v[i].total == max) printf("- %s (%d)\n", v[i].nombre, max);
+    return 0;
+}`),
+tema('Tema II · Análisis de una frase', 'Leé una línea. Imprimí <code>Palabras: n</code>, <code>Vocales: v</code>, <code>Palabra mas larga: x</code> (la primera si empatan) y <code>Capitalizada: …</code>.',
+ [T('la casa de papel es larga', 'Palabras: 6', 'Vocales: 9', 'Palabra mas larga: papel', 'Capitalizada: La Casa De Papel Es Larga'), T('Anita lava la tina', 'Palabras: 4', 'Vocales: 8', 'Palabra mas larga: Anita')],
+R`#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+int main() {
+    char s[101], copia[101], larga[101] = "";
+    int palabras = 0, vocales = 0;
+    fgets(s, 101, stdin);
+    s[strcspn(s, "\n")] = '\0';
+    strcpy(copia, s);
+    for (int i = 0; s[i]; i++)
+        if (strchr("aeiou", tolower(s[i]))) vocales++;
+    char *p = strtok(copia, " ");
+    while (p != NULL) {
+        palabras++;
+        if (strlen(p) > strlen(larga)) strcpy(larga, p);
+        p = strtok(NULL, " ");
+    }
+    for (int i = 0; s[i]; i++) {
+        if (i == 0 || s[i - 1] == ' ') s[i] = toupper(s[i]);
+        else s[i] = tolower(s[i]);
+    }
+    printf("Palabras: %d\nVocales: %d\n", palabras, vocales);
+    printf("Palabra mas larga: %s\nCapitalizada: %s\n", larga, s);
+    return 0;
+}`)]);
+
+const reuse = (title, id) => { const e = S(id); return tema(title + ' · ' + e.title, e.desc, e.tests, e.sol, e.starter); };
+exam('mix', 'Simulacro extra · recursión y archivos', 'No cayeron en exámenes viejos, pero son parte de la materia.', [reuse('Tema I', 'hanoi'), reuse('Tema II', 'aprobados')]);
+
+root.EXS = EXS;
+root.EXAMS = EXAMS;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+'use strict';
+/* QUIZ: [unidad, pregunta, [opciones] (la PRIMERA es la correcta; se barajan), explicación, código?]
+   OUT: preguntas "¿qué imprime?" [unidad, código del cuerpo, salida, distractores, explicación, funciones] */
+(function (root) {
+const R = String.raw;
+const QUIZ = [
+['base', '¿Qué es un algoritmo?', ['Una secuencia finita y ordenada de pasos que resuelve un problema', 'Un programa ya compilado', 'Un lenguaje de programación', 'La memoria del programa'], 'El programa es la traducción del algoritmo a un lenguaje.'],
+['base', '¿Dónde empieza a ejecutarse un programa en C?', ['En main()', 'En la primera línea del archivo', 'En la primera función escrita', 'En #include'], 'Siempre en main.'],
+['tipos', '¿Qué formato usa scanf para leer un double?', ['%lf', '%d', '%f', '%s'], 'En scanf: float %f, double %lf.'],
+['tipos', '¿Qué vale r en: double r = 7 / 2; ?', ['3.0', '3.5', '4.0', 'No compila'], 'Primero divide enteros (3) y recién después convierte.'],
+['tipos', '¿Cuánto da -7 % 3 en C?', ['-1', '2', '1', '-2'], 'El resto lleva el signo del dividendo.'],
+['tipos', "¿Qué diferencia hay entre 'A' y \"A\"?", ["'A' es un char; \"A\" es una cadena de 2 bytes", 'Ninguna', "\"A\" es un char", "'A' ocupa 2 bytes"], "La cadena incluye el '\\0'."],
+['cond', '¿Qué pasa si olvidás el break en un case?', ['Se sigue ejecutando el caso siguiente', 'No compila', 'Sale del programa', 'Vuelve a evaluar el switch'], 'Se llama "fall through".'],
+['cond', '¿Qué hace if (x = 5) ...?', ['Asigna 5 a x y la condición es verdadera', 'Compara x con 5', 'No compila', 'Siempre es falso'], 'Para comparar es ==.'],
+['bucles', '¿Qué bucle se ejecuta al menos una vez?', ['do-while', 'while', 'for', 'Ninguno'], 'Evalúa la condición al final.'],
+['bucles', 'En un bucle con centinela, el valor centinela…', ['indica el fin y no se procesa como dato', 'se suma como cualquier dato', 'debe ser siempre 0', 'es el primer dato válido'], 'Es solo la señal de corte.'],
+['bucles', '¿Cuántas veces se ejecuta el cuerpo?  for (i = 0; i < 3; i++) for (j = 0; j < 4; j++)', ['12', '7', '9', '20'], '3 × 4.'],
+['funciones', '¿Qué se necesita para que una función modifique un int del llamador?', ['Pasar su dirección (&) y usar *', 'Pasarlo normal', 'Declararlo float', 'Usar return void'], 'C pasa por valor.'],
+['funciones', 'Al pasar un arreglo a una función…', ['la función puede modificar el original', 'se copia entero', 'solo se pasa el primer valor', 'no se puede'], 'Se pasa la dirección del primer elemento.'],
+['funciones', '¿Para qué sirve el prototipo?', ['Para declarar la función antes de usarla', 'Para ejecutarla dos veces', 'Para hacerla recursiva', 'Para devolver varios valores'], 'El compilador conoce tipos y parámetros.'],
+['recursion', '¿Qué es el caso base?', ['La condición en la que la función responde sin llamarse', 'La primera llamada', 'La llamada recursiva', 'El main'], 'Sin él no termina.'],
+['recursion', '¿Qué ocurre si una recursión no tiene caso base?', ['Stack overflow', 'Devuelve 0', 'No compila', 'Se ejecuta una vez'], 'La pila de llamadas se llena.'],
+['recursion', '¿Cuántos movimientos requiere Hanói con 4 discos?', ['15', '8', '16', '4'], '2^n − 1.'],
+['recursion', 'En factorial(4), ¿qué llamada termina primero?', ['factorial(1)', 'factorial(4)', 'factorial(3)', 'Todas a la vez'], 'La pila se desarma desde la más profunda.'],
+['vectores', 'int v[5]; ¿cuál es el último índice válido?', ['4', '5', '6', '1'], 'Van de 0 a 4.'],
+['vectores', '¿Con qué conviene inicializar el menor?', ['Con el primer elemento del vector', 'Con 0', 'Con -1', 'Sin inicializar'], 'Con 0 falla si todos son positivos.'],
+['matrices', 'En una matriz n×n, ¿qué cumple la diagonal secundaria?', ['i + j == n - 1', 'i == j', 'i > j', 'i + j == n'], 'Índices desde 0.'],
+['matrices', '¿Qué declaración sirve para recibir una matriz?', ['void f(int m[][4])', 'void f(int m[][])', 'void f(int m[4][])', 'void f(int m)'], 'Las columnas son obligatorias.'],
+['matrices', 'Un punto de silla es…', ['mínimo de su fila y máximo de su columna', 'máximo de toda la matriz', 'un elemento de la diagonal', 'un valor repetido'], 'Así lo define el material del curso.'],
+['cadenas', '¿Cuántos bytes como mínimo para guardar "hola"?', ['5', '4', '8', '1'], "4 letras más '\\0'."],
+['cadenas', '¿Cómo se comparan dos cadenas?', ['strcmp(a, b) == 0', 'a == b', 'a = b', 'strlen(a) == strlen(b)'], '== compara direcciones.'],
+['cadenas', '¿Qué guarda fgets además del texto?', ["El '\\n' si entra en el buffer", 'Nada más', 'El EOF', 'Un espacio'], 'Por eso se limpia con strcspn.'],
+['cadenas', "¿Cuánto vale '7' - '0'?", ['7', '55', '48', '0'], 'Convierte un dígito en número.'],
+['cadenas', 'En la segunda y siguientes llamadas, strtok recibe como primer argumento…', ['NULL', 'la misma cadena', '0 caracteres ""', 'el token anterior'], 'NULL = seguir donde quedó.'],
+['orden', '¿Qué requiere la búsqueda binaria?', ['Que los datos estén ordenados', 'Que no haya negativos', 'Tamaño par', 'Datos repetidos'], 'Descarta mitades según el orden.'],
+['orden', 'Después de la primera pasada de burbuja ascendente…', ['el mayor queda al final', 'el menor queda al inicio', 'todo queda ordenado', 'nada cambia'], 'El mayor "sube" hasta el final.'],
+['orden', '¿Cuál divide el vector en mitades y las combina?', ['Merge sort', 'Burbuja', 'Selección', 'Inserción'], 'Divide y vencerás, recursivo.'],
+['structs', '¿Cómo se accede al campo nota del tercer alumno?', ['a[2].nota', 'a.nota[2]', 'a[3].nota', 'a->nota[3]'], 'Índice 2 = tercero.'],
+['structs', 'Si ordenás un arreglo de structs, al intercambiar conviene…', ['copiar el struct entero', 'copiar solo el campo por el que ordenás', 'usar strcmp sobre el struct', 'no se puede'], 'Así no se mezclan datos.'],
+['archivos', '¿Qué devuelve fopen si no puede abrir?', ['NULL', '0 bytes', 'EOF', '-1'], 'Siempre verificarlo.'],
+['archivos', '¿Qué modo agrega al final sin borrar?', ['"a"', '"w"', '"r"', '"w+"'], '"w" y "w+" borran el contenido.'],
+['archivos', '¿Qué hace fopen("x.txt","w") si x.txt ya existe?', ['Borra su contenido', 'Agrega al final', 'Devuelve NULL', 'Pregunta antes'], 'Cuidado con datos que querías conservar.'],
+['archivos', '¿Qué retorna fgetc al terminar el archivo?', ['EOF', 'NULL', "'\\0'", '0'], 'Por eso la variable debe ser int.'],
+['archivos', '¿Para qué sirve fclose?', ['Libera el recurso y asegura que se guarde lo escrito', 'Borra el archivo', 'Vacía el archivo', 'Cierra el programa'], 'Siempre cerrar.'],
+];
+
+const OUT = [
+['tipos', R`int a = 10, b = 4; printf("%d %d", a / b, a % b);`, '2 2', ['2.5 2', '2 4', '3 2'], '10/4 entero = 2, sobra 2.'],
+['tipos', R`int x = 5; printf("%d", x++); printf(" %d", ++x);`, '5 7', ['6 7', '5 6', '6 6'], 'x++ usa y después suma; ++x suma y después usa.'],
+['cond', R`int n = 2; switch (n) { case 1: printf("A"); case 2: printf("B"); case 3: printf("C"); break; default: printf("D"); }`, 'BC', ['B', 'BCD', 'ABC'], 'Sin break cae al caso 3.'],
+['cond', R`int a = 0, b = 5; if (a && b / a > 1) printf("si"); else printf("no");`, 'no', ['si', 'error', 'sino'], '&& corta: como a es 0 no se evalúa la división.'],
+['bucles', R`int i = 0, s = 0; while (i < 5) { i++; if (i == 3) continue; s += i; } printf("%d", s);`, '12', ['15', '10', '3'], '1+2+4+5.'],
+['bucles', R`int n = 1234, r = 0; while (n > 0) { r = r * 10 + n % 10; n /= 10; } printf("%d", r);`, '4321', ['1234', '10', '432'], 'Invierte el número.'],
+['bucles', R`int i = 10; do { printf("%d", i); i++; } while (i < 5);`, '10', ['nada', '1011', '5'], 'do-while entra una vez.'],
+['vectores', R`int v[4] = {3, 1}; printf("%d%d%d%d", v[0], v[1], v[2], v[3]);`, '3100', ['3131', '31??', '31'], 'Lo no inicializado de la lista queda en 0.'],
+['matrices', R`int m[3][3] = {{1,2,3},{4,5,6},{7,8,9}}, s = 0; for (int i = 0; i < 3; i++) s += m[i][2 - i]; printf("%d", s);`, '15', ['12', '18', '6'], 'Diagonal secundaria: 3+5+7.'],
+['cadenas', R`char s[] = "programa"; printf("%d %c", (int)strlen(s), s[3]);`, '8 g', ['9 g', '8 o', '8 r'], 's[3] es la cuarta letra.'],
+['cadenas', R`char s[20] = "sol"; strcat(s, "ar"); s[0] = 'm'; printf("%s", s);`, 'molar', ['solar', 'mol', 'marol'], 'Pega y después cambia la primera letra.'],
+['funciones', R`int x = 3; f(x); printf("%d ", x); g(&x); printf("%d", x);`, '3 6', ['6 12', '3 3', '6 6'], 'Solo g recibe la dirección.', R`void f(int a) { a = a * 2; }
+void g(int *a) { *a = *a * 2; }`],
+['recursion', R`f(3);`, '321123', ['321', '123321', '3211'], 'Imprime al bajar y al volver.', R`void f(int n) { if (n == 0) return; printf("%d", n); f(n - 1); printf("%d", n); }`],
+['recursion', R`printf("%d", f(5));`, '15', ['5', '120', '10'], '5+4+3+2+1.', R`int f(int n) { if (n == 0) return 0; return n + f(n - 1); }`],
+['recursion', R`printf("%d", f(1234));`, '10', ['4', '24', '1234'], 'Suma de dígitos recursiva.', R`int f(int n) { if (n < 10) return n; return n % 10 + f(n / 10); }`],
+];
+OUT.forEach(([u, body, ans, dis, why, fns]) => {
+  const code = (fns ? fns + '\n\n' : '') + body;
+  QUIZ.push([u, '¿Qué imprime?', [ans, ...dis], why, code, '#include <stdio.h>\n#include <string.h>\n' + (fns || '') + '\nint main() { ' + body + ' return 0; }']);
+});
+root.QUIZ = QUIZ;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+'use strict';
+/* Utilidades, progreso guardado y editor de código */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in attrs || {}) {
+    const v = attrs[k];
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'html') e.innerHTML = v;
+    else if (v !== false && v !== null && v !== undefined) e.setAttribute(k, v === true ? '' : v);
+  }
+  kids.flat(Infinity).forEach(c => { if (c !== null && c !== undefined && c !== false) e.append(c.nodeType ? c : String(c)); });
+  return e;
+}
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const escHtml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const today = (off = 0) => { const d = new Date(Date.now() + off * 864e5); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+
+const Store = {
+  get(k, def) { try { const v = localStorage.getItem('progc_' + k); return v === null ? def : JSON.parse(v); } catch (e) { return def; } },
+  set(k, v) { try { localStorage.setItem('progc_' + k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } }
+};
+const State = Object.assign({ xp: 0, streak: 0, last: '', solved: {}, read: {}, exams: [], quiz: {}, cards: {}, badges: {}, day: '', daily: {} }, Store.get('state', {}));
+const BADGES = [
+  ['primer', '🐣', 'Primer ejercicio', s => Object.keys(s.solved).length >= 1],
+  ['diez', '🔥', '10 ejercicios', s => Object.keys(s.solved).length >= 10],
+  ['todos', '👑', 'Todos los ejercicios', s => Object.keys(s.solved).length >= EXS.length],
+  ['rec', '🪆', 'Recursión dominada', s => EXS.filter(e => e.u === 'recursion').every(e => s.solved[e.id])],
+  ['arch', '💾', 'Archivista', s => EXS.filter(e => e.u === 'archivos').every(e => s.solved[e.id])],
+  ['lector', '📚', 'Leíste toda la teoría', s => Object.keys(s.read).length >= THEORY.length],
+  ['sim', '⏱', 'Primer simulacro', s => s.exams.length >= 1],
+  ['racha', '📅', '3 días seguidos', s => s.streak >= 3],
+  ['nivel', '🚀', 'Nivel 5', s => s.xp >= 400],
+];
+function toast(msg) {
+  const t = h('div', { class: 'toast' }, msg);
+  $('#toasts').append(t);
+  setTimeout(() => t.remove(), 3500);
+}
+function save() {
+  BADGES.forEach(([id, icon, name, ok]) => { if (!State.badges[id] && ok(State)) { State.badges[id] = 1; toast(icon + ' Insignia: ' + name); } });
+  Store.set('state', State);
+  paintHud();
+}
+function touchDay() {
+  if (State.day !== today()) { State.day = today(); State.daily = {}; }
+}
+function addXp(n, kind) {
+  touchDay();
+  if (State.last !== today()) { State.streak = State.last === today(-1) ? State.streak + 1 : 1; State.last = today(); }
+  State.xp += n;
+  if (kind) State.daily[kind] = (State.daily[kind] || 0) + 1;
+  if (n) toast('+' + n + ' XP');
+  save();
+}
+function paintHud() {
+  const streak = State.last === today() || State.last === today(-1) ? State.streak : 0;
+  $('#hud').textContent = `Nivel ${1 + Math.floor(State.xp / 100)} · ${State.xp} XP · 🔥 ${streak}`;
+  $('#xpbar').style.width = (State.xp % 100) + '%';
+}
+
+/* ---- editor ---- */
+function Editor(value, onChange) {
+  const nums = h('pre', { class: 'nums', 'aria-hidden': true });
+  const ta = h('textarea', { spellcheck: 'false', autocomplete: 'off', autocapitalize: 'off', wrap: 'off', 'aria-label': 'Código en C' });
+  ta.value = value;
+  const paint = () => {
+    const n = ta.value.split('\n').length;
+    nums.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n');
+    ta.rows = Math.max(12, n + 1);
+  };
+  ta.addEventListener('input', () => { paint(); onChange && onChange(ta.value); });
+  ta.addEventListener('keydown', e => {
+    const s = ta.selectionStart, v = ta.value;
+    const ins = txt => { e.preventDefault(); ta.setRangeText(txt, s, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); };
+    if (e.key === 'Tab' && !e.shiftKey) ins('    ');
+    else if (e.key === 'Enter' && !e.ctrlKey) {
+      const line = v.slice(v.lastIndexOf('\n', s - 1) + 1, s);
+      ins('\n' + line.match(/^ */)[0] + (line.trimEnd().endsWith('{') ? '    ' : ''));
+    }
+  });
+  paint();
+  const el = h('div', { class: 'editor' }, nums, ta);
+  return { el, get: () => ta.value, set: v => { ta.value = v; paint(); onChange && onChange(v); } };
+}
+
+/* Panel completo: editor + entrada + archivos + ejecutar/corregir */
+function Workbench({ key, starter, tests, sol, hint, onPass }) {
+  const ed = Editor(Store.get('code_' + key, starter), v => Store.set('code_' + key, v));
+  const first = tests && tests[0];
+  const stdin = h('textarea', { rows: 3, class: 'io', 'aria-label': 'Entrada del programa' });
+  stdin.value = first ? first.in : '';
+  const filesIn = first && first.files ? first.files : {};
+  const out = h('div', { class: 'results', 'aria-live': 'polite' });
+  const showError = r => h('div', { class: 'box bad' }, h('b', null, `Error en la línea ${r.line}: `), r.msg);
+  const run = () => {
+    const r = runC(ed.get(), { stdin: stdin.value, files: filesIn });
+    out.replaceChildren(h('h4', null, 'Salida'), h('pre', { class: 'term' }, r.out || '(sin salida)'));
+    if (r.error) out.append(showError(r.error));
+    r.warnings.forEach(w => out.append(h('div', { class: 'box warn' }, w)));
+    Object.keys(r.files).forEach(n => out.append(h('details', null, h('summary', null, '📄 ' + n), h('pre', { class: 'term' }, r.files[n]))));
+  };
+  const check = () => {
+    const res = checkCode(ed.get(), tests);
+    const good = res.filter(r => r.pass).length;
+    out.replaceChildren(h('h4', null, good === res.length ? `🎉 ¡Correcto! ${good}/${res.length} casos` : `${good}/${res.length} casos pasan`));
+    res.forEach((r, i) => {
+      const why = r.error ? `Línea ${r.error.line}: ${r.error.msg}` : r.missing ? `En la salida falta (o está en otro orden): ${r.missing}` : r.extra ? `No debía aparecer: ${r.extra}` : '';
+      out.append(h('details', { open: !r.pass && i === res.findIndex(x => !x.pass), class: r.pass ? 'case ok' : 'case no' },
+        h('summary', null, (r.pass ? '✅' : '❌') + ' Caso ' + (i + 1)),
+        r.test.in ? h('div', null, 'Entrada:', h('pre', { class: 'term' }, r.test.in)) : null,
+        Object.entries(r.test.files || {}).map(([n, c]) => h('div', null, 'Archivo ' + n + ':', h('pre', { class: 'term' }, c))),
+        h('div', null, 'Tu salida:', h('pre', { class: 'term' }, r.out || '(vacía)')),
+        why ? h('div', { class: 'box bad' }, why) : null));
+    });
+    if (good === res.length) { confetti(); onPass && onPass(); }
+  };
+  const solBox = h('div');
+  const el = h('div', { class: 'bench' },
+    ed.el,
+    h('div', { class: 'row' },
+      tests ? h('button', { class: 'btn main', onclick: check }, '✔ Corregir') : null,
+      h('button', { class: 'btn', onclick: run }, '▶ Ejecutar'),
+      h('button', { class: 'btn ghost', onclick: () => { Store.set('trace', { code: ed.get(), stdin: stdin.value, files: filesIn }); location.hash = '#lab/visor/mio'; } }, '🔬 Ver paso a paso'),
+      hint ? h('button', { class: 'btn ghost', onclick: () => solBox.replaceChildren(h('div', { class: 'box tip' }, '💡 ' + hint)) }, '💡 Pista') : null,
+      sol ? h('button', { class: 'btn ghost', onclick: () => { if (confirm('¿Ya lo intentaste en serio? Ver la solución antes de probar enseña mucho menos.')) solBox.replaceChildren(h('h4', null, 'Una solución posible'), h('pre', { class: 'code' }, sol)); } }, '👀 Solución') : null,
+      h('button', { class: 'btn ghost', onclick: () => { if (confirm('¿Borrar tu código y volver al inicial?')) ed.set(starter); } }, '↺ Reiniciar')),
+    solBox,
+    h('label', { class: 'lbl' }, 'Entrada (lo que escribirías con el teclado)', stdin),
+    Object.keys(filesIn).length ? h('div', null, Object.entries(filesIn).map(([n, c]) => h('details', null, h('summary', null, '📄 ' + n + ' (disponible para tu programa)'), h('pre', { class: 'term' }, c)))) : null,
+    out);
+  el.addEventListener('keydown', e => { if (e.ctrlKey && e.key === 'Enter') run(); });
+  return el;
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < 40; i++) {
+    const c = h('i', { class: 'confetti', style: `left:${Math.random() * 100}vw;background:hsl(${Math.random() * 360} 80% 60%);animation-delay:${Math.random() * .4}s` });
+    document.body.append(c);
+    setTimeout(() => c.remove(), 2200);
+  }
+}
+</script>
+<script>
+'use strict';
+/* LABORATORIO: visor paso a paso, árbol de recursión y torres de Hanói */
+const PRE = (() => {
+  const fromTheory = (unit, i) => (THEORY.find(u => u.id === unit).body.match(/\{\{c\n[\s\S]*?\n\}\}/g) || [])[i].slice(4, -3);
+  const P = [
+    ['for', 'Bucle for (acumulador)', 'bucles', 0],
+    ['anidados', 'Bucles anidados (triángulo)', 'bucles', 2],
+    ['validar', 'do-while para validar', 'bucles', 1, '-3 0 5'],
+    ['if', 'Escalera if / else if', 'cond', 0],
+    ['switch', 'switch', 'cond', 1],
+    ['ref', 'Valor vs. referencia', 'funciones', 1],
+    ['vector', 'Recorrer un vector', 'vectores', 0],
+    ['matriz', 'Matriz y totales', 'matrices', 0],
+    ['cadena', "Cadena y '\\0'", 'cadenas', 0],
+    ['strtok', 'strtok', 'cadenas', 2],
+    ['burbuja', 'Ordenamiento burbuja', 'orden', 0],
+    ['seleccion', 'Ordenamiento por selección', 'orden', 1],
+    ['insercion', 'Ordenamiento por inserción', 'orden', 2],
+    ['merge', 'Merge sort', 'orden', 3],
+    ['binaria', 'Búsqueda binaria', 'orden', 4],
+    ['factorial', 'Recursión: factorial', 'recursion', 0],
+    ['vuelta', 'Recursión: bajar y volver', 'recursion', 1],
+    ['fib', 'Recursión: Fibonacci', 'recursion', 2],
+    ['binario', 'Recursión: imprimir en binario', 'recursion', 3],
+    ['shell', 'Ordenamiento Shell', 'orden', 5],
+    ['agrupar', 'Agrupar y máximo con empates', 'structs', 1],
+    ['archivo', 'Archivo: escribir y leer', 'archivos', 0],
+    ['csv', 'Archivo CSV', 'archivos', 2],
+  ];
+  return P.map(([id, name, u, i, stdin]) => ({ id, name, code: fromTheory(u, i), stdin: stdin || '' }));
+})();
+
+let labTimer = null;
+const indexMarks = vars => {
+  const m = {};
+  vars.forEach(v => { if (/^(i|j|k|min|med|izq|der|ini|fin|pos)$/.test(v.n) && v.t === 'int' && v.v !== '?') m[v.n] = +v.v; });
+  return m;
+};
+function stopLab() { clearInterval(labTimer); labTimer = null; }
+
+function varView(v, prev, marks) {
+  const val = v.v;
+  const changed = prev !== undefined && JSON.stringify(prev.v) !== JSON.stringify(val);
+  const isNew = prev === undefined;
+  let body;
+  const cell = (x, i, old) => h('div', { class: 'cell' + (old !== undefined && JSON.stringify(old) !== JSON.stringify(x) ? ' hot' : '') },
+    typeof x === 'object' ? Object.entries(x).map(([k, y]) => h('div', null, h('small', null, k + ': '), Array.isArray(y) ? str(y) : y)) : h('div', null, x),
+    i === null ? null : h('small', null, i));
+  const str = a => '"' + a.slice(0, Math.max(0, a.indexOf("'\\0'") < 0 ? a.length : a.indexOf("'\\0'"))).map(c => c === '?' ? '' : c.slice(1, -1)).join('') + '"';
+  if (Array.isArray(val) && Array.isArray(val[0])) {
+    body = h('div', { class: 'grid' }, val.map((row, i) => h('div', { class: 'cells' }, row.map((x, j) => cell(x, null, prev && prev.v[i] ? prev.v[i][j] : undefined)))));
+  } else if (Array.isArray(val)) {
+    const items = val.map((x, i) => {
+      const el = cell(x, i, prev ? prev.v[i] : undefined);
+      if (prev && prev.v[i] !== x && typeof x === 'string') {
+        // si el valor vino de otra casilla, que "vuele" desde allá
+        let from = -1;
+        prev.v.forEach((y, j) => { if (y === x && j !== i && (from < 0 || Math.abs(j - i) < Math.abs(from - i))) from = j; });
+        if (from >= 0) { el.classList.add('fly'); el.style.setProperty('--dx', (from - i) * 36 + 'px'); }
+      }
+      const here = Object.keys(marks || {}).filter(n => marks[n] === i);
+      if (here.length) el.append(h('em', { class: 'ptr' }, '▲' + here.join(',')));
+      return el;
+    });
+    body = h('div', { class: 'cells' }, items);
+    const nums = val.map(Number);
+    if (v.t.startsWith('int') && val.length > 2 && nums.every(n => Number.isFinite(n) && n >= 0)) {
+      const max = Math.max(1, ...nums);
+      body = h('div', null, h('div', { class: 'bars' }, nums.map((n, i) => h('i', { class: prev && prev.v[i] !== val[i] ? 'hot' : '', style: `height:${4 + 56 * n / max}px` }))), body);
+    }
+  } else if (typeof val === 'object') body = cell(val, null);
+  else body = h('span', { class: 'val' }, val);
+  return h('div', { class: 'var' + (changed || isNew ? ' changed' : '') }, h('span', { class: 'vname' }, v.n, h('small', null, ' ' + v.t)), body);
+}
+
+function visor(root, id, group) {
+  const mine = id === 'mio' ? Store.get('trace', null) || { code: '#include <stdio.h>\n\nint main() {\n    printf("Hola\\n");\n    return 0;\n}\n', stdin: '', files: {} } : null;
+  const list = group && group.length ? PRE.filter(p => group.includes(p.id)) : PRE;
+  const preset = PRE.find(p => p.id === id) || PRE[0];
+  const src = mine || { code: preset.code, stdin: preset.stdin, files: {} };
+  let steps = [], res = null, i = 0, edited = src.code;
+  const sel = h('select', { 'aria-label': 'Ejemplo', onchange: e => location.hash = '#lab/visor/' + e.target.value },
+    mine ? h('option', { value: 'mio', selected: true }, '✏️ Mi código') : null,
+    (mine ? PRE : list).map(p => h('option', { value: p.id, selected: !mine && p.id === preset.id }, p.name)));
+  const ed = Editor(src.code, v => edited = v);
+  const stdin = h('textarea', { rows: 2, class: 'io', 'aria-label': 'Entrada' }); stdin.value = src.stdin;
+  const codeView = h('div', { class: 'codeview' });
+  const mem = h('div', { class: 'mem' });
+  const term = h('pre', { class: 'term' });
+  const fsBox = h('div');
+  const msg = h('div');
+  const slider = h('input', { type: 'range', min: 0, max: 0, value: 0, 'aria-label': 'Paso', oninput: e => { stopLab(); go(+e.target.value); } });
+  const label = h('span', { class: 'muted' });
+  const speed = h('select', { 'aria-label': 'Velocidad' }, [['1200', 'lento'], ['600', 'normal'], ['200', 'rápido']].map(([v, t]) => h('option', { value: v, selected: v === '600' }, t)));
+  const playBtn = h('button', { class: 'btn main', onclick: () => {
+    if (labTimer) { stopLab(); playBtn.textContent = '▶ Reproducir'; return; }
+    if (i >= steps.length - 1) go(0);
+    playBtn.textContent = '⏸ Pausa';
+    labTimer = setInterval(() => { if (i >= steps.length - 1) { stopLab(); playBtn.textContent = '▶ Reproducir'; } else go(i + 1); }, +speed.value);
+  } }, '▶ Reproducir');
+  const stage = h('div', { class: 'stage' },
+    h('div', null, codeView),
+    h('div', null, h('h4', null, 'Memoria'), mem, h('h4', null, 'Pantalla'), term, fsBox));
+
+  function go(n) {
+    i = Math.max(0, Math.min(n, steps.length - 1));
+    const s = steps[i], prev = steps[i - 1];
+    slider.value = i;
+    const last = i === steps.length - 1;
+    label.textContent = last ? 'Fin' : `Paso ${i + 1} de ${steps.length - 1}`;
+    $$('.ln', codeView).forEach((l, k) => l.classList.toggle('cur', k + 1 === s.line));
+    const cur = $('.ln.cur', codeView);
+    if (cur) codeView.scrollTop = Math.max(0, cur.offsetTop - codeView.clientHeight / 2);
+    mem.replaceChildren(...s.frames.map((f, d) => {
+      const pf = prev && prev.frames[d] && prev.frames[d].fn === f.fn ? prev.frames[d] : null;
+      return h('div', { class: 'frame' + (d === s.frames.length - 1 ? ' top' : '') }, h('b', null, f.fn),
+        f.vars.length ? f.vars.map(v => varView(v, pf ? pf.vars.find(x => x.n === v.n) : undefined, indexMarks(f.vars))) : h('div', { class: 'muted' }, '(sin variables todavía)'));
+    }).reverse());
+    if (!s.frames.length) mem.replaceChildren(h('div', { class: 'muted' }, 'El programa terminó.'));
+    term.textContent = res.out.slice(0, s.out) || ' ';
+    fsBox.replaceChildren(...Object.entries(s.files).map(([n, c]) => h('div', null, h('h4', null, '📄 ' + n), h('pre', { class: 'term' }, c || '(vacío)'))));
+  }
+  function start() {
+    stopLab(); playBtn.textContent = '▶ Reproducir';
+    res = runC(edited, { stdin: stdin.value, files: src.files, trace: true, maxSteps: 5000 });
+    steps = res.steps;
+    msg.replaceChildren();
+    if (res.error) msg.append(h('div', { class: 'box bad' }, `Línea ${res.error.line}: ${res.error.msg}`));
+    res.warnings.forEach(w => msg.append(h('div', { class: 'box warn' }, w)));
+    if (steps.length >= 2500) msg.append(h('div', { class: 'box warn' }, 'Se muestran solo los primeros 2500 pasos.'));
+    codeView.replaceChildren(...edited.split('\n').map((l, k) => h('div', { class: 'ln' }, h('span', null, k + 1), l || ' ')));
+    stage.hidden = controls.hidden = !steps.length;
+    if (steps.length) { slider.max = steps.length - 1; go(0); }
+  }
+  const controls = h('div', { class: 'controls' },
+    h('button', { class: 'btn', onclick: () => { stopLab(); go(i - 1); } }, '◀ Atrás'),
+    h('button', { class: 'btn main', onclick: () => { stopLab(); go(i + 1); } }, 'Paso ▶'),
+    playBtn, speed, slider, label);
+  const edBox = h('details', { class: 'card' }, h('summary', null, '✏️ Cambiar el código o la entrada'), ed.el,
+    h('label', { class: 'lbl' }, 'Entrada', stdin),
+    h('button', { class: 'btn main', onclick: () => { start(); edBox.open = false; addXp(0, 'lab'); } }, 'Volver a ejecutar'));
+  root.append(h('div', { class: 'row' }, h('label', null, 'Ejemplo: ', sel)),
+    h('p', { class: 'muted' }, 'La línea marcada es la que está por ejecutarse. Antes de apretar "Paso", intentá adivinar qué va a cambiar. Atajos: ← →'),
+    edBox, msg, controls, stage);
+  root.onkeys = e => { if (e.key === 'ArrowRight') { stopLab(); go(i + 1); } if (e.key === 'ArrowLeft') { stopLab(); go(i - 1); } };
+  start();
+}
+
+const RECS = {
+  factorial: ['Factorial', 'int f(int n) { if (n <= 1) return 1; return n * f(n - 1); }', 'factorial', 5, 10],
+  fib: ['Fibonacci', 'int f(int n) { if (n <= 1) return n; return f(n - 1) + f(n - 2); }', 'fib', 5, 8],
+  suma: ['Suma de dígitos', 'int f(int n) { if (n < 10) return n; return n % 10 + f(n / 10); }', 'digitos', 4729, 999999],
+  pot: ['Potencia de 2', 'int f(int n) { if (n == 0) return 1; return 2 * f(n - 1); }', 'pot', 6, 20],
+};
+function arbol(root) {
+  const sel = h('select', { 'aria-label': 'Función' }, Object.entries(RECS).map(([k, r]) => h('option', { value: k }, r[0])));
+  const num = h('input', { type: 'number', min: 0, value: 4, 'aria-label': 'n' });
+  const code = h('pre', { class: 'code' });
+  const view = h('div', { class: 'tree' });
+  const info = h('p');
+  const draw = () => {
+    stopLab();
+    const r = RECS[sel.value];
+    const n = Math.max(0, Math.min(r[4], Math.floor(+num.value) || 0));
+    num.value = n;
+    code.textContent = r[1];
+    const res = runC(`${r[1]}\nint main() { f(${n}); return 0; }`, { tree: true });
+    const events = [];
+    const build = node => {
+      const ret = h('em', null, '…');
+      const box = h('span', { class: 'call' }, `f(${node.args.join(', ')}) `, ret);
+      const li = h('li', { class: 'pending' }, box);
+      events.push(() => { li.classList.remove('pending'); box.classList.add('active'); });
+      if (node.kids.length) li.append(h('ul', null, node.kids.map(build)));
+      events.push(() => { box.classList.remove('active'); box.classList.add('done'); ret.textContent = '→ ' + node.ret; });
+      return li;
+    };
+    view.replaceChildren(h('ul', null, res.tree.map(build)));
+    info.textContent = `${events.length / 2} llamadas en total. Azul = esperando respuesta, verde = ya devolvió.`;
+    let k = 0;
+    const step = () => { if (k < events.length) events[k++](); else stopLab(); };
+    ctl.replaceChildren(
+      h('button', { class: 'btn main', onclick: () => { stopLab(); step(); } }, 'Paso ▶'),
+      h('button', { class: 'btn', onclick: () => { stopLab(); labTimer = setInterval(step, 450); } }, '▶ Animar'),
+      h('button', { class: 'btn ghost', onclick: () => { stopLab(); while (k < events.length) events[k++](); } }, 'Ver todo'));
+    step();
+  };
+  const ctl = h('div', { class: 'controls' });
+  sel.addEventListener('change', () => { num.value = RECS[sel.value][3]; draw(); });
+  num.addEventListener('change', draw);
+  root.append(h('div', { class: 'row' }, h('label', null, 'Función ', sel), h('label', null, 'n = ', num)), code, ctl, info, view);
+  draw();
+}
+
+function hanoiLab(root) {
+  let pegs, moves, k;
+  const n = h('input', { type: 'number', min: 1, max: 7, value: 3, 'aria-label': 'discos' });
+  const view = h('div', { class: 'hanoi' });
+  const info = h('p');
+  const paint = () => {
+    view.replaceChildren(...['A', 'B', 'C'].map(p => h('div', { class: 'peg' }, pegs[p].map((d, j) => h('i', { class: !j && k && moves[k - 1][1] === p ? 'drop' : '', style: `width:${20 + d * 11}%` }, d)), h('b', null, p))));
+    info.textContent = `Movimiento ${k} de ${moves.length}` + (k ? ` · último: ${moves[k - 1][0]} → ${moves[k - 1][1]}` : '') + (k === moves.length ? ' 🎉' : '');
+  };
+  const reset = () => {
+    stopLab();
+    const d = Math.max(1, Math.min(7, +n.value || 3)); n.value = d;
+    pegs = { A: Array.from({ length: d }, (_, i) => d - i).reverse(), B: [], C: [] };
+    moves = []; k = 0;
+    const solve = (m, a, c, b) => { if (!m) return; solve(m - 1, a, b, c); moves.push([a, c]); solve(m - 1, b, c, a); };
+    solve(d, 'A', 'C', 'B');
+    paint();
+  };
+  const step = () => { if (k >= moves.length) return stopLab(); const [a, b] = moves[k++]; pegs[b].unshift(pegs[a].shift()); paint(); };
+  n.addEventListener('change', reset);
+  root.append(h('p', null, 'Para mover n discos: mové n−1 al palo auxiliar, mové el grande, y volvé a poner los n−1 encima.'),
+    h('div', { class: 'row' }, h('label', null, 'Discos ', n), h('button', { class: 'btn main', onclick: () => { stopLab(); step(); } }, 'Paso ▶'),
+      h('button', { class: 'btn', onclick: () => { stopLab(); labTimer = setInterval(step, 500); } }, '▶ Animar'), h('button', { class: 'btn ghost', onclick: reset }, '↺')),
+    view, info);
+  reset();
+}
+</script>
+<script>
+'use strict';
+/* LABORATORIO: ordenamientos y búsquedas animados.
+   sortFrames(algoritmo, valores, buscado) es puro (se prueba en node); ordenLab() dibuja. */
+(function (root) {
+const ALGOS = {
+  burbuja: ['Burbuja', 'Compara vecinos y los intercambia si están al revés. El mayor "sube" al final.',
+    ['for (i = 0; i < n-1; i++)', '  for (j = 0; j < n-1-i; j++)', '    if (v[j] > v[j+1])', '      intercambiar(v[j], v[j+1]);']],
+  seleccion: ['Selección', 'Busca el menor de lo que falta y lo pone en su lugar.',
+    ['for (i = 0; i < n-1; i++) {', '  min = i;', '  for (j = i+1; j < n; j++)', '    if (v[j] < v[min]) min = j;', '  intercambiar(v[i], v[min]);', '}']],
+  insercion: ['Inserción', 'Toma una "carta" y corre las mayores para hacerle lugar.',
+    ['for (i = 1; i < n; i++) {', '  x = v[i];  j = i-1;', '  while (j >= 0 && v[j] > x) {', '    v[j+1] = v[j];  j--;', '  }', '  v[j+1] = x;', '}']],
+  shell: ['Shell', 'Como inserción, pero primero compara elementos lejanos.',
+    ['for (salto = n/2; salto > 0; salto /= 2)', '  for (i = salto; i < n; i++) {', '    x = v[i];  j = i;', '    while (j >= salto && v[j-salto] > x) {', '      v[j] = v[j-salto];  j -= salto;', '    }', '    v[j] = x;', '  }']],
+  mezcla: ['Mezcla (merge)', 'Divide en mitades y después las combina ordenadas.',
+    ['mergeSort(ini, fin):', '  if (ini >= fin) return;', '  med = (ini + fin) / 2;', '  mergeSort(ini, med);  mergeSort(med+1, fin);', '  // mezclar: copiar el menor a aux[]', '  // lo que sobra también va a aux[]', '  // devolver aux[] a v[]']],
+  lineal: ['Búsqueda lineal', 'Mira uno por uno. Sirve aunque esté desordenado.',
+    ['for (i = 0; i < n; i++)', '  if (v[i] == x) return i;', 'return -1;']],
+  binaria: ['Búsqueda binaria', 'Solo con datos ordenados: en cada paso descarta la mitad.',
+    ['while (izq <= der) {', '  med = (izq + der) / 2;', '  if (v[med] == x) return med;', '  if (v[med] < x) izq = med+1;', '  else der = med-1;', '}']],
+};
+
+function sortFrames(algo, values, x) {
+  const vals = algo === 'binaria' ? values.slice().sort((a, b) => a - b) : values.slice();
+  const n = vals.length;
+  const slot = vals.map((_, i) => i);        // slot[i] = id del elemento en la posición i
+  const pos = vals.map((_, i) => [i, 0]);    // pos[id] = [columna, fila]  (fila 1 = abajo)
+  const done = new Set(), frames = [];
+  let cmp = 0, mov = 0;
+  const V = i => vals[slot[i]];
+  const add = (line, msg, mark = {}, tags = {}, extra = {}) => {
+    const cls = {};
+    done.forEach(id => cls[id] = 'ok');
+    for (const k in mark) mark[k].forEach(id => cls[id] = k);
+    frames.push(Object.assign({ line, msg, pos: pos.map(p => p.slice()), cls, tags, cmp, mov }, extra));
+  };
+  const swap = (a, b, line) => {
+    const A = slot[a], B = slot[b];
+    slot[a] = B; slot[b] = A; pos[A] = [b, 0]; pos[B] = [a, 0]; mov++;
+    add(line, `🔄 Intercambian lugares ${vals[A]} y ${vals[B]}`, { swap: [A, B] }, {}, { arc: { [A]: 'up', [B]: 'down' } });
+  };
+  add(-1, 'Listo para empezar. Apretá "Paso" o "Reproducir".');
+
+  if (algo === 'burbuja') {
+    for (let i = 0; i < n - 1; i++) {
+      for (let j = 0; j < n - 1 - i; j++) {
+        cmp++;
+        const big = V(j) > V(j + 1);
+        add(2, `¿${V(j)} > ${V(j + 1)}? ${big ? 'Sí → se intercambian' : 'No → quedan así'}`, { cmp: [slot[j], slot[j + 1]] }, { [j]: 'j', [j + 1]: 'j+1' });
+        if (big) swap(j, j + 1, 3);
+      }
+      done.add(slot[n - 1 - i]);
+      add(0, `✅ ${V(n - 1 - i)} ya quedó en su lugar definitivo`);
+    }
+  } else if (algo === 'seleccion') {
+    for (let i = 0; i < n - 1; i++) {
+      let min = i;
+      add(1, `El menor por ahora es ${V(i)}`, { key: [slot[i]] }, { [i]: 'i' });
+      for (let j = i + 1; j < n; j++) {
+        cmp++;
+        add(3, `¿${V(j)} < ${V(min)}?`, { cmp: [slot[j]], key: [slot[min]] }, { [i]: 'i', [j]: 'j' });
+        if (V(j) < V(min)) { min = j; add(3, `Nuevo menor: ${V(min)}`, { key: [slot[min]] }, { [i]: 'i', [j]: 'j' }); }
+      }
+      if (min !== i) swap(i, min, 4);
+      done.add(slot[i]);
+      add(0, `✅ ${V(i)} va en la posición ${i}`);
+    }
+  } else if (algo === 'insercion' || algo === 'shell') {
+    const shell = algo === 'shell';
+    for (let gap = shell ? n >> 1 : 1; gap > 0; gap = shell ? gap >> 1 : 0) {
+      if (shell) add(0, `Salto = ${gap}`);
+      for (let i = gap; i < n; i++) {
+        const id = slot[i], val = vals[id];
+        let j = i;
+        pos[id] = [i, 1];
+        add(shell ? 2 : 1, `Saco el ${val} y lo sostengo`, { key: [id] }, { [i]: 'i' });
+        while (j >= gap) {
+          cmp++;
+          const other = slot[j - gap], big = vals[other] > val;
+          add(shell ? 3 : 2, `¿${vals[other]} > ${val}? ${big ? 'Sí → se corre a la derecha' : 'No → acá va'}`, { key: [id], cmp: [other] }, { [j - gap]: 'j' });
+          if (!big) break;
+          slot[j] = other; pos[other] = [j, 0]; j -= gap; pos[id] = [j, 1]; mov++;
+          add(shell ? 4 : 3, `➡️ ${vals[other]} se corre`, { key: [id], swap: [other] });
+        }
+        slot[j] = id; pos[id] = [j, 0];
+        add(shell ? 6 : 5, `⬇️ ${val} baja a la posición ${j}`, { swap: [id] });
+      }
+    }
+    slot.forEach(id => done.add(id));
+  } else if (algo === 'mezcla') {
+    const sort = (a, b) => {
+      if (a >= b) return;
+      const m = (a + b) >> 1, seg = (p, q) => slot.slice(p, q + 1);
+      add(3, `✂️ Divido [${a}..${b}] en [${a}..${m}] y [${m + 1}..${b}]`, { cmp: seg(a, m), key: seg(m + 1, b) });
+      sort(a, m); sort(m + 1, b);
+      const aux = [];
+      let i = a, j = m + 1;
+      const down = (id, line, msg) => { pos[id] = [a + aux.length, 1]; aux.push(id); mov++; add(line, msg, { swap: [id] }); };
+      while (i <= m && j <= b) {
+        cmp++;
+        add(4, `Comparo ${V(i)} con ${V(j)}: baja el menor`, { cmp: [slot[i], slot[j]] }, { [i]: 'i', [j]: 'j' });
+        const id = V(i) <= V(j) ? slot[i++] : slot[j++];
+        down(id, 4, `⬇️ ${vals[id]} pasa a aux[]`);
+      }
+      while (i <= m) { const id = slot[i++]; down(id, 5, `⬇️ Sobra ${vals[id]}`); }
+      while (j <= b) { const id = slot[j++]; down(id, 5, `⬇️ Sobra ${vals[id]}`); }
+      aux.forEach((id, k) => { slot[a + k] = id; pos[id] = [a + k, 0]; });
+      add(6, `⬆️ El tramo [${a}..${b}] vuelve ordenado`, { swap: aux });
+    };
+    sort(0, n - 1);
+    slot.forEach(id => done.add(id));
+  } else if (algo === 'lineal') {
+    let found = -1;
+    for (let i = 0; i < n && found < 0; i++) {
+      cmp++;
+      add(1, `¿${V(i)} es ${x}?`, { cmp: [slot[i]], off: slot.slice(0, i) }, { [i]: 'i' });
+      if (V(i) === x) found = i;
+    }
+    add(found < 0 ? 2 : 1, found < 0 ? `${x} no está: devuelve -1` : `🎯 Encontrado en la posición ${found}`, found < 0 ? { off: slot.slice() } : { ok: [slot[found]] });
+    return frames;
+  } else if (algo === 'binaria') {
+    let l = 0, r = n - 1, found = -1;
+    const off = () => slot.filter((_, k) => k < l || k > r);
+    while (l <= r) {
+      const m = (l + r) >> 1;
+      cmp++;
+      const tags = { [l]: 'izq' };
+      tags[r] = tags[r] ? 'izq der' : 'der';
+      tags[m] = tags[m] ? tags[m] + ' med' : 'med';
+      add(1, `Miro el del medio: ${V(m)} (busco ${x})`, { cmp: [slot[m]], off: off() }, tags);
+      if (V(m) === x) { found = m; break; }
+      if (V(m) < x) { l = m + 1; add(3, `${V(m)} es menor: descarto la izquierda`, { off: off() }); }
+      else { r = m - 1; add(4, `${V(m)} es mayor: descarto la derecha`, { off: off() }); }
+    }
+    add(found < 0 ? 5 : 2, found < 0 ? `${x} no está: devuelve -1` : `🎯 Encontrado en la posición ${found}`, found < 0 ? { off: slot.slice() } : { ok: [slot[found]] });
+    return frames;
+  }
+  add(-1, '🎉 ¡Vector ordenado!');
+  return frames;
+}
+
+function ordenLab(box, id, searching) {
+  const algo = ALGOS[id] ? id : 'burbuja';
+  const [, what, code] = ALGOS[algo];
+  const search = algo === 'lineal' || algo === 'binaria';
+  const random = () => shuffle(Array.from({ length: 90 }, (_, i) => i + 5)).slice(0, 8);
+  let vals = [38, 27, 43, 3, 9, 82, 10, 19], x = 43, frames, k = 0, els = [];
+  const input = h('input', { type: 'text', value: vals.join(' '), 'aria-label': 'Valores', class: 'vals' });
+  const target = h('input', { type: 'number', value: x, 'aria-label': 'Buscado' });
+  const stage = h('div', { class: 'sortstage' + (algo === 'mezcla' || algo === 'insercion' || algo === 'shell' ? ' two' : '') });
+  const msg = h('p', { class: 'sortmsg', 'aria-live': 'polite' });
+  const count = h('p', { class: 'muted' });
+  const lines = code.map(c => h('div', { class: 'ln' }, '  ' + c));
+  const speed = h('select', { 'aria-label': 'Velocidad' }, [['1500', 'lento'], ['900', 'normal'], ['450', 'rápido']].map(([v, t]) => h('option', { value: v, selected: v === '900' }, t)));
+  const slider = h('input', { type: 'range', min: 0, value: 0, 'aria-label': 'Paso', oninput: e => { pause(); go(+e.target.value); } });
+  const play = h('button', { class: 'btn main', onclick: () => {
+    if (labTimer) return pause();
+    if (k >= frames.length - 1) go(0);
+    play.textContent = '⏸ Pausa';
+    const tick = () => { if (k >= frames.length - 1) return pause(); go(k + 1); };
+    tick(); labTimer = setInterval(tick, +speed.value);
+  } }, '▶ Reproducir');
+  speed.addEventListener('change', () => { if (labTimer) { pause(); play.click(); } });
+  const pause = () => { stopLab(); play.textContent = '▶ Reproducir'; };
+
+  function go(i) {
+    const before = k;
+    k = Math.max(0, Math.min(i, frames.length - 1));
+    const f = frames[k], n = vals.length;
+    els.forEach((el, id) => {
+      const [c, row] = f.pos[id];
+      el.style.left = `${100 * c / n}%`;
+      el.style.top = row ? '50%' : '0';
+      el.className = 'item ' + (f.cls[id] || '');
+      const arc = f.arc && f.arc[id];
+      if (arc && k === before + 1) { void el.offsetWidth; el.classList.add('arc-' + arc); }
+    });
+    $$('.slotlbl', stage).forEach((s, c) => s.textContent = f.tags[c] || c);
+    msg.textContent = f.msg;
+    count.textContent = `Paso ${k} de ${frames.length - 1} · comparaciones: ${f.cmp}` + (search ? '' : ` · movimientos: ${f.mov}`);
+    lines.forEach((l, j) => l.classList.toggle('cur', j === f.line));
+    slider.value = k;
+  }
+  function reset() {
+    pause();
+    frames = sortFrames(algo, vals, x);
+    const shown = algo === 'binaria' ? vals.slice().sort((a, b) => a - b) : vals;
+    const max = Math.max(1, ...shown.map(Math.abs)), w = 100 / vals.length;
+    els = shown.map(v => h('div', { class: 'item', style: `width:${w}%` }, h('div', { class: 'bar', style: `height:${18 + 82 * Math.abs(v) / max}%` }, h('b', null, v))));
+    stage.replaceChildren(...els, ...shown.map((_, c) => h('span', { class: 'slotlbl', style: `left:${w * c}%;width:${w}%` }, c)));
+    slider.max = frames.length - 1;
+    k = 0; go(0);
+  }
+  const apply = () => {
+    const v = (input.value.match(/-?\d+/g) || []).map(Number).slice(0, 12);
+    if (v.length >= 2) vals = v;
+    input.value = vals.join(' ');
+    x = +target.value;
+    reset();
+  };
+  input.addEventListener('change', apply);
+  target.addEventListener('change', apply);
+  box.append(
+    h('div', { class: 'tabs' }, Object.entries(ALGOS).filter(([key]) => (key === 'lineal' || key === 'binaria') === !!searching).map(([key, a]) => h('a', { href: '#lab/orden/' + key, class: key === algo ? 'on' : '' }, a[0]))),
+    h('p', null, what),
+    h('div', { class: 'row' }, h('label', null, 'Valores ', input), search ? h('label', null, 'Buscar ', target) : null,
+      h('button', { class: 'btn ghost', onclick: () => { vals = random(); input.value = vals.join(' '); if (search) target.value = vals[Math.floor(Math.random() * vals.length)]; apply(); } }, '🎲 Mezclar')),
+    h('div', { class: 'controls' }, h('button', { class: 'btn', onclick: () => { pause(); go(k - 1); } }, '◀ Atrás'),
+      h('button', { class: 'btn main', onclick: () => { pause(); go(k + 1); } }, 'Paso ▶'), play, speed, slider),
+    msg, stage, count, h('div', { class: 'codeview mini' }, lines));
+  box.onkeys = e => { if (e.key === 'ArrowRight') { pause(); go(k + 1); } if (e.key === 'ArrowLeft') { pause(); go(k - 1); } };
+  reset();
+}
+
+root.ALGOS = ALGOS;
+root.sortFrames = sortFrames;
+root.ordenLab = ordenLab;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+'use strict';
+const FINAL_NOTE = 'Según exámenes de años anteriores, el 2º final suele caer entre el 6 y el 14 de diciembre. Confirmá tu fecha.';
+const LABGROUPS = [
+  ['orden', '📊 Ordenamiento', ['burbuja', 'seleccion', 'insercion', 'shell', 'merge'], '#lab/orden/burbuja'],
+  ['buscar', '🔎 Búsqueda', ['binaria'], '#lab/orden/lineal'],
+  ['cond', '🔀 Condicionales', ['if', 'switch']],
+  ['bucles', '🔁 Bucles', ['for', 'anidados', 'validar']],
+  ['funciones', '🧩 Funciones', ['ref']],
+  ['vectores', '▦ Vectores y matrices', ['vector', 'matriz', 'agrupar']],
+  ['cadenas', '🔤 Cadenas', ['cadena', 'strtok']],
+  ['recursion', '🪆 Recursión', ['factorial', 'vuelta', 'fib', 'binario']],
+  ['archivos', '💾 Archivos', ['archivo', 'csv']],
+  ['mio', '✏️ Mi código', []],
+].map(([key, label, presets, anim]) => ({ key, label, presets, anim }));
+const UT = id => THEORY.find(u => u.id === id);
+const head = (title, sub) => [h('h1', null, title), sub ? h('p', { class: 'lead' }, sub) : ''];
+let examTimer = null;
+
+const views = {
+  inicio(m) {
+    touchDay();
+    const d = State.daily;
+    const next = EXS.find(e => !State.solved[e.id]);
+    const unread = THEORY.find(u => !State.read[u.id]);
+    const missions = [
+      [d.read >= 1, '📖 Leé una unidad de teoría', '#teoria/' + (unread || THEORY[0]).id],
+      [d.ex >= 2, '⌨️ Resolvé 2 ejercicios', '#practica/' + (next || EXS[0]).id],
+      [d.quiz >= 1, '🎯 Hacé un test rápido', '#simulacros/test'],
+    ];
+    m.append(...head('Arrancá chiquito', 'No hace falta estudiar todo hoy. Elegí una cosa y hacela 5 minutos: lo difícil es empezar.'),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn main big', onclick: () => { startTimer(5); location.hash = '#practica/' + (next || shuffle(EXS)[0]).id; } }, '🚀 Solo 5 minutos'),
+        h('button', { class: 'btn big', onclick: () => location.hash = '#practica/' + shuffle(EXS)[0].id }, '🎲 Sorprendeme')),
+      h('div', { class: 'cards' },
+        h('section', { class: 'card' }, h('h3', null, 'Misión de hoy'), missions.map(([ok, t, href]) => h('a', { class: 'mission' + (ok ? ' ok' : ''), href }, (ok ? '✅ ' : '⬜ ') + t))),
+        h('section', { class: 'card' }, h('h3', null, 'Tu avance'),
+          [['Teoría', Object.keys(State.read).length, THEORY.length], ['Ejercicios', Object.keys(State.solved).length, EXS.length], ['Tarjetas aprendidas', Object.values(State.cards).filter(Boolean).length, QUIZ.filter(q => !q[4]).length]]
+            .map(([t, a, b]) => h('div', null, `${t}: ${a}/${b}`, h('progress', { max: b, value: a })))),
+        h('section', { class: 'card urgent' }, h('h3', null, '🚨 Plan para el final'), h('p', null, FINAL_NOTE),
+          h('ol', null,
+            h('li', null, h('a', { href: '#teoria/recetas' }, 'Recetas de examen'), ' (escribilas sin mirar)'),
+            h('li', null, h('a', { href: '#sim/s3/0' }, 'Simulacro 3'), ' cronometrado'),
+            h('li', null, h('a', { href: '#sim/f24/0' }, 'Finales viejos en C')),
+            h('li', null, 'Matrices, cadenas, structs. Después recursión y archivos.')))),
+      h('h3', null, 'Insignias'),
+      h('div', { class: 'badges' }, BADGES.map(([id, icon, name]) => h('span', { class: State.badges[id] ? 'badge on' : 'badge' }, icon + ' ' + name))));
+  },
+
+  teoria(m, id) {
+    const u = UT(id) || THEORY[0];
+    const i = THEORY.indexOf(u);
+    const art = h('article', { class: 'prose' });
+    art.innerHTML = u.body.replace(/\{\{c\n([\s\S]*?)\n\}\}/g, (_, c) => '<pre class="code">' + escHtml(c) + '</pre>');
+    $$('pre.code', art).forEach(pre => {
+      const code = pre.textContent;
+      if (!code.includes('main(')) return;
+      pre.after(h('div', { class: 'codeacts' }, h('button', { class: 'btn small', onclick: () => { Store.set('trace', { code, stdin: '5 7 hola\n', files: {} }); location.hash = '#lab/visor/mio'; } }, '🔬 Ver paso a paso')));
+    });
+    $$('ul.check li', art).forEach(li => li.prepend(h('input', { type: 'checkbox', 'aria-label': 'hecho' })));
+    const exs = EXS.filter(e => e.u === u.id);
+    if (u.id === 'orden') art.prepend(h('p', null, h('a', { class: 'btn main', href: '#lab/orden' }, '📊 Ver los ordenamientos animados')));
+    m.append(h('div', { class: 'split' },
+      h('nav', { class: 'side' }, THEORY.map(x => h('a', { href: '#teoria/' + x.id, class: x === u ? 'on' : '' }, `${x.icon} ${x.title}`, State.read[x.id] ? ' ✓' : ''))),
+      h('div', null, ...head(u.icon + ' ' + u.title, u.sub), art,
+        h('div', { class: 'row' },
+          h('button', { class: 'btn main', onclick: e => { if (!State.read[u.id]) { State.read[u.id] = 1; addXp(10, 'read'); } e.target.textContent = '✓ Leída'; } }, State.read[u.id] ? '✓ Leída' : 'Ya la entendí (+10 XP)'),
+          exs.length ? h('a', { class: 'btn', href: '#practica/' + exs[0].id }, '⌨️ Practicar esto') : null,
+          THEORY[i + 1] ? h('a', { class: 'btn ghost', href: '#teoria/' + THEORY[i + 1].id }, 'Siguiente →') : null))));
+  },
+
+  practica(m, id) {
+    const e = EXS.find(x => x.id === id) || EXS[0];
+    const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+    const groups = THEORY.map(u => [u, EXS.filter(x => x.u === u.id)]).filter(g => g[1].length);
+    const nextEx = EXS[(EXS.indexOf(e) + 1) % EXS.length];
+    m.append(h('div', { class: 'split' },
+      h('nav', { class: 'side' },
+        h('a', { href: '#lab/visor/mio', onclick: () => Store.set('trace', { code: Store.get('code_libre', '#include <stdio.h>\n\nint main() {\n    printf("Hola\\n");\n    return 0;\n}\n'), stdin: '', files: {} }) }, '🧪 Editor libre'),
+        groups.map(([u, list]) => [h('h4', null, u.icon + ' ' + u.title), list.map(x => h('a', { href: '#practica/' + x.id, class: x === e ? 'on' : '' }, (State.solved[x.id] ? '✅ ' : '') + x.title))])),
+      h('div', null, h('h1', null, e.title), h('p', { class: 'muted' }, 'Dificultad ' + stars(e.lvl)), h('p', { class: 'lead', html: e.desc }),
+        Workbench({ key: e.id, starter: e.starter, tests: e.tests, sol: e.sol, hint: e.hint, onPass: () => { if (!State.solved[e.id]) { State.solved[e.id] = 1; addXp(10 * e.lvl, 'ex'); } } }),
+        h('div', { class: 'row' }, h('a', { class: 'btn', href: '#practica/' + nextEx.id }, 'Siguiente ejercicio →')))));
+    const on = $('.side a.on', m);
+    if (on) on.parentNode.scrollTop = on.offsetTop - 120;
+  },
+
+  lab(m, tool, id) {
+    tool = ['orden', 'visor', 'arbol', 'hanoi'].includes(tool) ? tool : 'orden';
+    const search = ['lineal', 'binaria'];
+    let g;
+    if (tool === 'orden') g = LABGROUPS.find(x => x.key === (search.includes(id) ? 'buscar' : 'orden'));
+    else if (tool === 'arbol' || tool === 'hanoi') g = LABGROUPS.find(x => x.key === 'recursion');
+    else g = LABGROUPS.find(x => x.presets.includes(id)) || LABGROUPS.find(x => x.key === (id === 'mio' ? 'mio' : 'orden'));
+    const views = [];
+    if (g.anim) views.push(['orden', '🎬 Animación', g.anim]);
+    if (g.key === 'recursion') views.push(['arbol', '🌳 Árbol de llamadas', '#lab/arbol'], ['hanoi', '🗼 Torres de Hanói', '#lab/hanoi']);
+    if (g.presets.length) views.push(['visor', '🔬 Código paso a paso', '#lab/visor/' + g.presets[0]]);
+    const box = h('div');
+    m.append(...head('Laboratorio', 'Elegí un tema y mirá cómo funciona por dentro.'),
+      h('div', { class: 'tabs labtabs' }, LABGROUPS.map(x => h('a', { href: x.anim || (x.key === 'recursion' ? '#lab/arbol' : '#lab/visor/' + (x.presets[0] || 'mio')), class: x === g ? 'on' : '' }, x.label))),
+      views.length > 1 ? h('div', { class: 'tabs subtabs' }, views.map(([k, label, href]) => h('a', { href, class: k === tool ? 'on' : '' }, label))) : '',
+      box);
+    if (tool === 'orden') ordenLab(box, id, g.key === 'buscar');
+    else if (tool === 'visor') visor(box, id || g.presets[0], g.presets);
+    else if (tool === 'arbol') arbol(box);
+    else hanoiLab(box);
+    return box;
+  },
+
+  simulacros(m, mode) {
+    if (mode === 'test') return quizSetup(m);
+    if (mode === 'tarjetas') return flashcards(m);
+    m.append(...head('Simulacros', 'Practicá en condiciones de examen: 2 temas, 60 minutos cada uno, sin mirar las recetas.'),
+      h('div', { class: 'cards' },
+        EXAMS.map(x => h('section', { class: 'card' }, h('h3', null, x.title), h('p', null, x.note),
+          x.temas.map((t, i) => h('a', { class: 'mission' + (State.solved[x.id + '-' + i] ? ' ok' : ''), href: `#sim/${x.id}/${i}` }, (State.solved[x.id + '-' + i] ? '✅ ' : '▶ ') + t.title)))),
+        h('section', { class: 'card' }, h('h3', null, '🎯 Test de opción múltiple'), h('p', null, 'Conceptos y "¿qué imprime?". Rápido y sin teclear código.'), h('a', { class: 'btn main', href: '#simulacros/test' }, 'Hacer un test')),
+        h('section', { class: 'card' }, h('h3', null, '🃏 Tarjetas'), h('p', null, 'Pensá la respuesta, girá y sé honesto.'), h('a', { class: 'btn', href: '#simulacros/tarjetas' }, 'Repasar'))),
+      State.exams.length ? h('div', null, h('h3', null, 'Tus últimos tests'), h('ul', null, State.exams.slice(-6).reverse().map(r => h('li', null, `${r.d}: ${r.ok}/${r.n} (${Math.round(100 * r.ok / r.n)}%)`)))) : '');
+  },
+
+  sim(m, id, idx) {
+    const x = EXAMS.find(e => e.id === id) || EXAMS[0];
+    const i = +idx || 0, t = x.temas[i] || x.temas[0];
+    const key = x.id + '-' + i;
+    const clock = h('b', { class: 'clock' }, '60:00');
+    const startBtn = h('button', { class: 'btn', onclick: () => {
+      clearInterval(examTimer);
+      const end = Date.now() + 60 * 60e3;
+      examTimer = setInterval(() => {
+        const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+        clock.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+        if (!s) { clearInterval(examTimer); alert('⏰ Tiempo. Entregá lo que tengas y corregí.'); }
+      }, 500);
+      startBtn.textContent = '↺ Reiniciar reloj';
+    } }, '⏱ Empezar reloj');
+    m.append(h('p', null, h('a', { href: '#simulacros' }, '← Simulacros'), ' · ', x.title),
+      h('div', { class: 'tabs' }, x.temas.map((tt, k) => h('a', { href: `#sim/${x.id}/${k}`, class: k === i ? 'on' : '' }, 'Tema ' + (k + 1)))),
+      h('h1', null, t.title), h('div', { class: 'row' }, startBtn, clock), h('p', { class: 'lead', html: t.desc }),
+      h('p', { class: 'muted' }, 'Ejemplo de entrada y salida esperada: están en los casos al corregir.'),
+      h('details', { class: 'card' }, h('summary', null, 'Ver ejemplo'), h('p', null, 'Entrada:'), h('pre', { class: 'term' }, t.tests[0].in || '(no lee nada)'), h('p', null, 'La salida debe contener, en orden:'), h('pre', { class: 'term' }, t.tests[0].has.join('\n'))),
+      Workbench({ key, starter: t.starter, tests: t.tests, sol: t.sol, onPass: () => { if (!State.solved[key]) { State.solved[key] = 1; addXp(50, 'ex'); } } }),
+      h('section', { class: 'card' }, h('h3', null, 'Autocorrección (lo que el corrector automático no ve)'),
+        ['Lógica general (30)', 'Ciclos, condicionales, validación, arreglos y subrutinas (5)', 'Comentarios (5)', 'Impresión idéntica a la pedida (10)'].map(r => h('label', { class: 'checkline' }, h('input', { type: 'checkbox' }), ' ' + r))));
+  }
+};
+
+function quizSetup(m) {
+  const unit = h('select', { 'aria-label': 'Tema' }, h('option', { value: '' }, 'Todos los temas'), THEORY.filter(u => QUIZ.some(q => q[0] === u.id)).map(u => h('option', { value: u.id }, u.title)));
+  const count = h('select', { 'aria-label': 'Cantidad' }, [10, 20, 30].map(n => h('option', { value: n }, n + ' preguntas')));
+  const box = h('div');
+  const start = () => {
+    const list = shuffle(QUIZ.filter(q => !unit.value || q[0] === unit.value)).slice(0, +count.value);
+    let k = 0, ok = 0, combo = 0;
+    const wrong = [];
+    const show = () => {
+      if (k >= list.length) {
+        State.exams.push({ d: new Date().toLocaleDateString('es'), ok, n: list.length });
+        addXp(ok * 3, 'quiz');
+        if (ok / list.length >= .8) confetti();
+        box.replaceChildren(h('h2', null, `Resultado: ${ok}/${list.length}`), h('p', null, ok / list.length >= .6 ? '¡Vas bien! Repasá lo que fallaste.' : 'Normal al principio. Leé esas unidades y repetí.'),
+          ...wrong.map(q => h('div', { class: 'card' }, h('b', null, q[1]), q[4] ? h('pre', { class: 'code' }, q[4]) : null, h('p', null, '✅ ' + q[2][0] + '. ' + q[3]), h('a', { href: '#teoria/' + q[0] }, 'Repasar ' + UT(q[0]).title))));
+        return;
+      }
+      const q = list[k];
+      const fb = h('div');
+      const opts = shuffle(q[2]).map(o => h('button', { class: 'opt', onclick: e => {
+        const good = o === q[2][0];
+        opts.forEach(b => { b.disabled = true; if (b.textContent === q[2][0]) b.classList.add('good'); });
+        if (good) { ok++; combo++; } else { combo = 0; wrong.push(q); e.target.classList.add('badopt'); }
+        fb.replaceChildren(h('div', { class: 'box ' + (good ? 'tip' : 'bad') }, (good ? (combo > 2 ? `🔥 ¡${combo} seguidas! ` : '¡Bien! ') : 'No. ') + q[3]), h('button', { class: 'btn main', onclick: () => { k++; show(); } }, 'Siguiente →'));
+      } }, o));
+      box.replaceChildren(h('progress', { max: list.length, value: k }), h('p', { class: 'muted' }, `Pregunta ${k + 1} de ${list.length}`), h('h3', null, q[1]), q[4] ? h('pre', { class: 'code' }, q[4]) : '', h('div', { class: 'opts' }, opts), fb);
+    };
+    show();
+  };
+  m.append(h('p', null, h('a', { href: '#simulacros' }, '← Simulacros')), ...head('Test rápido'), h('div', { class: 'row' }, unit, count, h('button', { class: 'btn main', onclick: start }, 'Empezar')), box);
+}
+
+function flashcards(m) {
+  const all = QUIZ.map((q, i) => ({ q, i })).filter(c => !c.q[4]);
+  let deck = shuffle(all.filter(c => !State.cards[c.i]));
+  const box = h('div');
+  const show = () => {
+    if (!deck.length) {
+      box.replaceChildren(h('p', null, '🎉 No quedan tarjetas pendientes.'), h('button', { class: 'btn', onclick: () => { State.cards = {}; save(); deck = shuffle(all); show(); } }, 'Empezar de nuevo'));
+      return;
+    }
+    const c = deck[0];
+    const back = h('div', { hidden: true }, h('h2', null, c.q[2][0]), h('p', null, c.q[3]),
+      h('div', { class: 'row' }, h('button', { class: 'btn main', onclick: () => { State.cards[c.i] = 1; deck.shift(); addXp(2); show(); } }, '✅ La sabía'),
+        h('button', { class: 'btn', onclick: () => { deck.push(deck.shift()); show(); } }, '🔁 Todavía no')));
+    box.replaceChildren(h('p', { class: 'muted' }, deck.length + ' pendientes'), h('div', { class: 'card flash' }, h('h3', null, c.q[1]),
+      h('button', { class: 'btn', onclick: e => { back.hidden = false; e.target.hidden = true; } }, 'Girar'), back));
+  };
+  m.append(h('p', null, h('a', { href: '#simulacros' }, '← Simulacros')), ...head('Tarjetas'), box);
+  show();
+}
+
+/* temporizador de enfoque */
+let focusTimer = null;
+function startTimer(min) {
+  clearInterval(focusTimer);
+  const end = Date.now() + min * 60e3, el = $('#focus');
+  el.hidden = false;
+  const tick = () => {
+    const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+    el.textContent = `⏳ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} ✕`;
+    if (!s) { clearInterval(focusTimer); el.hidden = true; confetti(); addXp(15); alert(min === 5 ? '¡Lo lograste! Empezaste, que era lo difícil. ¿Seguimos 25 minutos más?' : '¡Bloque completo! Descansá 5 minutos.'); }
+  };
+  focusTimer = setInterval(tick, 500); tick();
+}
+
+/* aporte voluntario: un mensaje por pestaña, oculto durante un simulacro en curso */
+const APORTE = {
+  inicio: '¿Te gusta el cuaderno y te está ayudando? Si querés, apoyá el proyecto con una donación.',
+  teoria: '¿Esta explicación te aclaró el tema? Si te sirvió, podés apoyar el proyecto con lo que quieras.',
+  practica: '¿Los ejercicios te ayudaron a practicar? Una donación, del monto que sea, ayuda a sumar más.',
+  lab: '¿Verlo paso a paso te ayudó a entenderlo? Si te gustó, podés colaborar con el proyecto.',
+  simulacros: '¿Los simulacros te sirvieron para llegar mejor al examen? Si querés, colaborá con el proyecto.',
+};
+function pintarAporte(name) {
+  $('#aporte').hidden = name === 'sim';
+  $('#aporte-txt').textContent = APORTE[name] || APORTE.simulacros;
+}
+$('#aporte-copiar').addEventListener('click', async () => {
+  const alias = $('#aporte .alias');
+  try { await navigator.clipboard.writeText(alias.textContent); toast('Alias copiado. ¡Gracias!'); }
+  catch (e) { getSelection().selectAllChildren(alias); toast('Alias seleccionado: copialo desde el menú'); }
+});
+
+let current = null;
+function route() {
+  stopLab(); clearInterval(examTimer);
+  const [view, a, b] = location.hash.slice(1).split('/');
+  const name = views[view] ? view : 'inicio';
+  const m = $('#main');
+  m.replaceChildren();
+  current = views[name](m, a, b) || null;
+  $$('#nav a').forEach(l => l.classList.toggle('on', l.hash === '#' + (name === 'sim' ? 'simulacros' : name)));
+  pintarAporte(name);
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+document.addEventListener('keydown', e => { if (current && current.onkeys && !/TEXTAREA|INPUT|SELECT/.test(e.target.tagName)) current.onkeys(e); });
+$('#focus').addEventListener('click', () => { clearInterval(focusTimer); $('#focus').hidden = true; });
+$('#pomo').addEventListener('click', () => startTimer(25));
+$('#theme').addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+  Store.set('theme', document.documentElement.dataset.theme);
+});
+if (Store.get('theme', '')) document.documentElement.dataset.theme = Store.get('theme', '');
+paintHud();
+route();
+</script>
+</body>
+</html>
