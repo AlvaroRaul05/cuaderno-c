@@ -3504,6 +3504,7 @@ const views = {
     m.append(h('p', null, h('a', { href: '#simulacros' }, '← Simulacros'), ' · ', x.title),
       h('div', { class: 'tabs' }, x.temas.map((tt, k) => h('a', { href: `#sim/${x.id}/${k}`, class: k === i ? 'on' : '' }, 'Tema ' + (k + 1)))),
       h('h1', null, t.title), h('div', { class: 'row' }, startBtn, clock), h('p', { class: 'lead', html: t.desc }),
+      h('div', { class: 'card' }, h('b', null, '⚠️ Sobre la redacción: '), 'los enunciados están mal redactados a propósito. Los profesores toman los exámenes así: la confusión y la ambigüedad son parte de la evaluación. Practicá también interpretar qué se pide.'),
       h('p', { class: 'muted' }, 'Ejemplo de entrada y salida esperada: están en los casos al corregir.'),
       h('details', { class: 'card' }, h('summary', null, 'Ver ejemplo'), h('p', null, 'Entrada:'), h('pre', { class: 'term' }, t.tests[0].in || '(no lee nada)'), h('p', null, 'La salida debe contener, en orden:'), h('pre', { class: 'term' }, t.tests[0].has.join('\n'))),
       Workbench({ key, starter: t.starter, tests: t.tests, sol: t.sol, onPass: () => { if (!State.solved[key]) { State.solved[key] = 1; addXp(50, 'ex'); } } }),
