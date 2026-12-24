@@ -1840,7 +1840,7 @@ int main() {
     return 0;
 }`, [T('4 5', 'Area: 20', 'Perimetro: 18'), T('7 3', 'Area: 21', 'Perimetro: 20')], 'Dos scanf (o uno con "%d %d") y dos printf.');
 
-ex('tipos', 1, 'tiempo', 'Segundos a h:m:s', 'Leé una cantidad de segundos e imprimí <code>H:MM:SS</code> (minutos y segundos con dos cifras).', BLANK,
+ex('tipos', 1, 'tiempo', 'Segundos a horas, minutos y segundos', 'Leé una cantidad de segundos e imprimí <code>H:MM:SS</code> (minutos y segundos con dos cifras).', BLANK,
 R`#include <stdio.h>
 int main() {
     int s;
@@ -1861,7 +1861,7 @@ int main() {
     return 0;
 }`, [T('3 9 5', 'Mayor: 9'), T('-4 -2 -8', 'Mayor: -2'), T('7 7 1', 'Mayor: 7')], 'Suponé que el primero es el mayor y andá corrigiendo.');
 
-ex('cond', 2, 'prestamo', 'Préstamo personal (1er parcial 2026)', 'Leé en este orden: ingreso, gastos, antigüedad (meses) y monto. Préstamo a 12 meses con 15% de interés simple anual: <code>cuota = monto * 1.15 / 12</code>. La cuota no puede superar el 40% de (ingreso − gastos). Evaluá en orden: antigüedad &lt; 6 → <code>RECHAZADO por Antiguedad</code>; ingreso &lt; 2800000 → <code>RECHAZADO por Ingreso</code>; cuota mayor al máximo → <code>RECHAZADO por Capacidad de Pago</code>; si no <code>APROBADO</code>.', BLANK,
+ex('cond', 2, 'prestamo', 'Préstamo personal (primer parcial 2026)', 'Leé en este orden: ingreso, gastos, antigüedad (meses) y monto. Préstamo a 12 meses con 15% de interés simple anual: <code>cuota = monto * 1.15 / 12</code>. La cuota no puede superar el 40% de (ingreso − gastos). Evaluá en orden: antigüedad &lt; 6 → <code>RECHAZADO por Antiguedad</code>; ingreso &lt; 2800000 → <code>RECHAZADO por Ingreso</code>; cuota mayor al máximo → <code>RECHAZADO por Capacidad de Pago</code>; si no <code>APROBADO</code>.', BLANK,
 R`#include <stdio.h>
 int main() {
     double ingreso, gastos, monto, cuota, maxima;
@@ -1914,7 +1914,7 @@ int main() {
     return 0;
 }`, [{ in: '13', has: ['ES PRIMO'], not: ['NO ES PRIMO'] }, T('15', 'NO ES PRIMO'), T('1', 'NO ES PRIMO'), T('49', 'NO ES PRIMO')], 'Alcanza con probar divisores hasta la raíz de n. Cuidado con 0 y 1.');
 
-ex('bucles', 2, 'amigos', 'Números amigos (1er parcial 2026)', 'Leé A y B. Si alguno no es positivo o son iguales, imprimí <code>Datos invalidos</code>. Si no, <code>SON AMIGOS</code> o <code>NO SON AMIGOS</code> (la suma de divisores propios de cada uno da el otro).', R`#include <stdio.h>
+ex('bucles', 2, 'amigos', 'Números amigos (primer parcial 2026)', 'Leé A y B. Si alguno no es positivo o son iguales, imprimí <code>Datos invalidos</code>. Si no, <code>SON AMIGOS</code> o <code>NO SON AMIGOS</code> (la suma de divisores propios de cada uno da el otro).', R`#include <stdio.h>
 
 int sumaDivisores(int n) {
     // completar
@@ -2290,7 +2290,7 @@ const tema = (title, desc, tests, sol, starter) => ({ title, desc, tests, sol, s
 const exam = (id, title, note, temas) => EXAMS.push({ id, title, note, temas });
 const S = id => EXS.find(e => e.id === id);
 
-exam('s3', 'Simulacro 3 · 2º final 2026 (predicho)', 'El más parecido a lo que viene. 60 min por tema.', [
+exam('s3', 'Simulacro 2 · Estilo segundo final', 'Predicción para el segundo final 2026: dígito verificador y matriz de rutas.', [
 tema('Tema I · Dígito verificador de matrícula', 'Dígitos de derecha a izquierda por los pesos 3,5,7,3,5,7…; sumar. Si la suma es múltiplo de 10 el dígito es 0; si no, 10 − (suma % 10). Leé M y luego M pares (código, dígito). Validá código &gt; 0 y dígito 0..9. Por cada par imprimí <code>483920-0: VALIDO</code> o <code>12345-4: INVALIDO (correcto: 3)</code>. Al final <code>Pares validos: X de M</code>.',
  [T('3 483920 0 7011105 9 12345 4', '483920-0: VALIDO', '7011105-9: VALIDO', '12345-4: INVALIDO (correcto: 3)', 'Pares validos: 2 de 3')],
 R`#include <stdio.h>
@@ -2353,7 +2353,7 @@ int main() {
     return 0;
 }`)]);
 
-exam('f26', '1er final 2026', 'Los dos temas que cayeron: control de peaje (archivo, registros y función) y catálogo de títulos (matriz de caracteres).', [
+exam('f26', 'Primer final 2026', 'Archivo con registros y matriz de caracteres.', [
 tema('Tema I · Control de peaje', 'Un puesto de control vial guarda en <code>peajes.txt</code> un registro por cada vehículo que pasó en la jornada, uno por línea y en este orden: <code>chapa</code> (char[8], ej. ABC1234), <code>categoria</code> (int; 1: Automóvil/Pick-up, 2: Ómnibus, 3: Camión de Carga), <code>peso_medido</code> (float, toneladas, &gt; 0), <code>ejes</code> (int, 1 a 10) y <code>monto_peaje</code> (float, Gs.).<br><br><b>1. Lectura:</b> abrí el archivo y procesalo completo. Si no se puede abrir, imprimí <code>Error: no se pudo abrir peajes.txt</code>.<br><b>2. Validación:</b> si la categoría, el peso o los ejes no son válidos, o el monto es negativo, imprimí <code>Advertencia: registro invalido (MAL0001)</code> con su chapa y no lo cuentes.<br><b>3. Función <code>evaluar_sobrepeso(const struct RegistroPeaje *reg)</code>:</b> para la categoría 3, Límite = ejes × 3.5. Si <code>peso_medido</code> &gt; Límite, retorna la multa = 500.000 + 150.000 × ⌈exceso⌉, con exceso = <code>peso_medido</code> − Límite redondeado hacia arriba (podés usar <code>ceil()</code> de <code>math.h</code>). Si no hay sobrepeso o no es categoría 3, retorna 0.0.<br><b>4. Reporte:</b> cantidad de vehículos válidos por categoría, monto total recaudado (suma de peajes + suma de multas, con puntos de miles) y la mayor infracción: chapa y exceso en toneladas con 2 decimales (si empatan, la primera). Si no hubo ninguna: <code>No se registraron infracciones por sobrepeso.</code> El formato exacto está en "Ver ejemplo".',
  [{ in: '', files: { 'peajes.txt': 'ABC1234 1 1.5 2 15000\nXYZ9876 3 18.2 4 40000\nBUS2020 2 12 3 30000\nMAL0001 4 2 2 15000\nCAM5555 3 9 2 40000\nCAM7777 3 7 2 40000\nNEG0002 1 -1 2 15000\nEJE0003 3 20 12 40000\nBUS2222 2 20 2 30000\nAUT3333 1 2 2 15000\n' }, has: ['Advertencia: registro invalido (MAL0001)', 'Advertencia: registro invalido (NEG0002)', 'Advertencia: registro invalido (EJE0003)', '=== REPORTE DE JORNADA DE PEAJE ===', 'Vehiculos procesados:', 'Categoria 1 (Automovil/Pick-up): 2', 'Categoria 2 (Omnibus): 2', 'Categoria 3 (Camion de Carga): 3', 'Monto total recaudado: 2.260.000 Gs.', 'Mayor infraccion por sobrepeso:', 'Chapa: XYZ9876', 'Exceso: 4.20 toneladas'] },
   { in: '', files: { 'peajes.txt': 'AAA1111 1 1.2 2 15000\nBBB2222 3 10.5 3 40050\n' }, has: ['Categoria 1 (Automovil/Pick-up): 1', 'Categoria 2 (Omnibus): 0', 'Categoria 3 (Camion de Carga): 1', 'Monto total recaudado: 55.050 Gs.', 'No se registraron infracciones por sobrepeso.'], not: ['Advertencia', 'Chapa:'] },
@@ -2479,7 +2479,7 @@ int main() {
     return 0;
 }`)]);
 
-exam('coop', '2º parcial 2026', 'Los dos temas que cayeron este año: cooperativa agrícola (matriz y vector) y control de stock (registros).', [
+exam('coop', 'Segundo parcial 2026', 'Matriz con vector de precios y arreglo de registros.', [
 tema('Tema I · Cooperativa agrícola', 'Una cooperativa registra la producción mensual en toneladas de sus 4 parcelas durante los 6 meses del primer semestre. Se guarda en una matriz de float <code>M</code>: cada fila es una parcela (0 a 3) y cada columna un mes (0 a 5, de enero a junio). El vector <code>precio_tonelada</code> tiene el precio de venta en Gs. por tonelada de cada parcela.<br><br><b>1. Lectura validada:</b> leé la matriz por filas (cada valor &gt;= 0) y después los 4 precios (cada uno &gt; 0). Si un valor no es válido, volvé a leerlo.<br><b>2. Cálculos:</b> imprimí <code>Produccion total: 410.00 toneladas</code> y <code>Mes de mayor produccion: 4 (115.00 toneladas)</code>, sumando todas las parcelas (si hay empate, el primer mes).<br><b>3. Subprograma <code>calcular_ingresos_parcelas</code>:</b> procedimiento que recibe <code>M</code> y <code>precio_tonelada</code> y devuelve cargado el vector <code>ingresos</code>, donde <code>ingresos[i]</code> = producción total de la parcela i × <code>precio_tonelada[i]</code>.<br><b>4. Resultados:</b> imprimí en forma de tabla la matriz (encabezado <code>Parcela Ene Feb Mar Abr May Jun</code> y una fila por parcela que empieza con su número) y luego el vector (encabezado <code>Parcela Ingreso</code> y filas <code>0 210000.00</code>). Todo con 2 decimales.',
  [T('10 20 -3 30 40 50 60\n5.5 4.5 10 10 20 10\n0 0 15 25 35 5\n12 8 10 10 10 10\n1000 0 2000 -1 1500 500.5', 'Produccion total: 410.00 toneladas', 'Mes de mayor produccion: 4 (115.00 toneladas)', 'Parcela Ene Feb Mar Abr May Jun', '0 10.00 20.00 30.00 40.00 50.00 60.00', '1 5.50 4.50 10.00 10.00 20.00 10.00', '2 0.00 0.00 15.00 25.00 35.00 5.00', '3 12.00 8.00 10.00 10.00 10.00 10.00', 'Parcela Ingreso', '0 210000.00', '1 120000.00', '2 120000.00', '3 30030.00'),
   T('1 1 1 1 1 1\n1 1 1 1 1 1\n1 1 1 1 1 1\n1 1 1 1 1 1\n100 200 300 400', 'Produccion total: 24.00 toneladas', 'Mes de mayor produccion: 0 (4.00 toneladas)', 'Parcela Ingreso', '0 600.00', '1 1200.00', '2 1800.00', '3 2400.00')],
@@ -2586,7 +2586,7 @@ int main() {
     return 0;
 }`)]);
 
-exam('f24', '2º final 2024 y 2022, en C', 'Balance comercial (2024) y acta de examen (2022).', [
+exam('f24', 'Segundos finales 2024 y 2022', 'Adaptados a C: balance comercial es de 2024 y acta de examen, de 2022.', [
 tema('Tema I · Balance comercial', 'Leé n (2..10) y la matriz de comercio n×n. Balance de la ciudad i = suma de su fila − suma de su columna. Imprimí <code>Ciudad 1: 4</code> por cada una y <code>Mejor balance: 1 3</code> (todas las empatadas).',
  [T('3 0 10 5 7 0 3 4 8 0', 'Ciudad 1: 4', 'Ciudad 2: -8', 'Ciudad 3: 4', 'Mejor balance: 1 3')],
 R`#include <stdio.h>
@@ -2638,7 +2638,7 @@ int main() {
     return 0;
 }`)]);
 
-exam('s2', 'Simulacro 2 · estilo 1er final', 'Registros con agrupación y análisis de frase.', [
+exam('s2', 'Simulacro 1 · Estilo primer final', 'Registros con agrupación y análisis de una frase.', [
 tema('Tema I · Reporte de ventas', 'Leé ventas (<code>vendedor producto monto</code>) hasta que el vendedor sea <code>FIN</code>. Monto ≤ 0 → <code>Registro invalido</code> y no cuenta. Imprimí <code>Ventas validas: n</code>, <code>Monto total: t</code>, <code>Promedio por venta: p</code> (2 dec.) y bajo <code>Vendedor(es) con mayor monto:</code> todos los empatados como <code>- Ana (4700000)</code>.',
  [T('Ana Notebook 4500000 Luis Mouse 300000 Ana Teclado 200000 Marta Monitor 2500000 Luis Notebook 4400000 Marta Cable -5 FIN', 'Registro invalido', 'Ventas validas: 5', 'Monto total: 11900000', 'Promedio por venta: 2380000.00', '- Ana (4700000)', '- Luis (4700000)')],
 R`#include <stdio.h>
@@ -2700,7 +2700,7 @@ int main() {
 }`)]);
 
 const reuse = (title, id) => { const e = S(id); return tema(title + ' · ' + e.title, e.desc, e.tests, e.sol, e.starter); };
-exam('mix', 'Simulacro extra · recursión y archivos', 'No cayeron en exámenes viejos, pero son parte de la materia.', [reuse('Tema I', 'hanoi'), reuse('Tema II', 'aprobados')]);
+exam('mix', 'Simulacro 3 · Recursión y archivos', 'Refuerzo de dos temas de la materia.', [reuse('Tema I', 'hanoi'), reuse('Tema II', 'aprobados')]);
 
 root.EXS = EXS;
 root.EXAMS = EXAMS;
@@ -3406,8 +3406,8 @@ const views = {
         h('section', { class: 'card urgent' }, h('h3', null, '🚨 Plan para el final'), h('p', null, FINAL_NOTE),
           h('ol', null,
             h('li', null, h('a', { href: '#teoria/recetas' }, 'Recetas de examen'), ' (escribilas sin mirar)'),
-            h('li', null, h('a', { href: '#sim/s3/0' }, 'Simulacro 3'), ' cronometrado'),
-            h('li', null, h('a', { href: '#sim/f24/0' }, 'Finales viejos en C')),
+            h('li', null, h('a', { href: '#sim/s3/0' }, 'Simulacro 2'), ' cronometrado'),
+            h('li', null, h('a', { href: '#sim/f24/0' }, 'Segundos finales 2024 y 2022')),
             h('li', null, 'Matrices, cadenas, structs. Después recursión y archivos.')))),
       h('h3', null, 'Insignias'),
       h('div', { class: 'badges' }, BADGES.map(([id, icon, name]) => h('span', { class: State.badges[id] ? 'badge on' : 'badge' }, icon + ' ' + name))));
@@ -3478,11 +3478,16 @@ const views = {
     if (mode === 'test') return quizSetup(m);
     if (mode === 'tarjetas') return flashcards(m);
     m.append(...head('Simulacros', 'Practicá en condiciones de examen: 2 temas, 60 minutos cada uno, sin mirar las recetas.'),
+      ...[
+        ['📄 Exámenes tomados', ['f26', 'coop', 'f24']],
+        ['⏱ Simulacros de práctica', ['s2', 's3', 'mix']]
+      ].flatMap(([titulo, ids]) => [h('h2', null, titulo), h('div', { class: 'cards' },
+        ids.map(id => EXAMS.find(x => x.id === id)).map(x => h('section', { class: 'card' }, h('h3', null, x.title), h('p', null, x.note),
+          x.temas.map((t, i) => h('a', { class: 'mission' + (State.solved[x.id + '-' + i] ? ' ok' : ''), href: `#sim/${x.id}/${i}` }, (State.solved[x.id + '-' + i] ? '✅ ' : '▶ ') + t.title)))))]),
+      h('h2', null, '🧠 Repaso rápido'),
       h('div', { class: 'cards' },
-        EXAMS.map(x => h('section', { class: 'card' }, h('h3', null, x.title), h('p', null, x.note),
-          x.temas.map((t, i) => h('a', { class: 'mission' + (State.solved[x.id + '-' + i] ? ' ok' : ''), href: `#sim/${x.id}/${i}` }, (State.solved[x.id + '-' + i] ? '✅ ' : '▶ ') + t.title)))),
-        h('section', { class: 'card' }, h('h3', null, '🎯 Test de opción múltiple'), h('p', null, 'Conceptos y "¿qué imprime?". Rápido y sin teclear código.'), h('a', { class: 'btn main', href: '#simulacros/test' }, 'Hacer un test')),
-        h('section', { class: 'card' }, h('h3', null, '🃏 Tarjetas'), h('p', null, 'Pensá la respuesta, girá y sé honesto.'), h('a', { class: 'btn', href: '#simulacros/tarjetas' }, 'Repasar'))),
+        h('section', { class: 'card' }, h('h3', null, 'Test de opción múltiple'), h('p', null, 'Conceptos y "¿qué imprime?". Rápido y sin teclear código.'), h('a', { class: 'btn main', href: '#simulacros/test' }, 'Hacer un test')),
+        h('section', { class: 'card' }, h('h3', null, 'Tarjetas'), h('p', null, 'Pensá la respuesta, girá y sé honesto.'), h('a', { class: 'btn', href: '#simulacros/tarjetas' }, 'Repasar'))),
       State.exams.length ? h('div', null, h('h3', null, 'Tus últimos tests'), h('ul', null, State.exams.slice(-6).reverse().map(r => h('li', null, `${r.d}: ${r.ok}/${r.n} (${Math.round(100 * r.ok / r.n)}%)`)))) : '');
   },
 
