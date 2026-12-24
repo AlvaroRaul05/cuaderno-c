@@ -1201,6 +1201,8 @@ function checkCode(code, tests) {
   return tests.map(t => {
     const r = runC(code, { stdin: t.in, files: t.files });
     let missing = r.error ? null : findInOrder(r.out, t.has);
+    // raw: textos que deben aparecer tal cual (distingue mayúsculas y espacios)
+    if (!r.error && !missing) missing = (t.raw || []).find(x => !r.out.includes(x)) || null;
     let extra = (t.not || []).find(x => norm(r.out).includes(norm(x))) || null;
     if (!r.error && !missing && t.file) {
       const content = r.files[t.file.name];
@@ -1811,7 +1813,7 @@ root.THEORY = THEORY;
 <script>
 'use strict';
 /* EXS: ejercicios de práctica. EXAMS: simulacros.
-   test = {in, files, has:[textos que deben aparecer EN ORDEN], file:{name, has:[...]}} */
+   test = {in, files, has:[textos que deben aparecer EN ORDEN], raw:[textos exactos], file:{name, has:[...]}} */
 (function (root) {
 const R = String.raw;
 const EXS = [], EXAMS = [];
@@ -2348,6 +2350,132 @@ int main() {
     if (corta > 0) printf("Ruta mas corta: %d - %d (%d km)\n", fi + 1, co + 1, corta);
     else printf("No hay rutas\n");
     printf("Matriz simetrica: %s\n", sim ? "SI" : "NO");
+    return 0;
+}`)]);
+
+exam('f26', '1er final 2026', 'Los dos temas que cayeron: control de peaje (archivo, registros y función) y catálogo de títulos (matriz de caracteres).', [
+tema('Tema I · Control de peaje', 'Un puesto de control vial guarda en <code>peajes.txt</code> un registro por cada vehículo que pasó en la jornada, uno por línea y en este orden: <code>chapa</code> (char[8], ej. ABC1234), <code>categoria</code> (int; 1: Automóvil/Pick-up, 2: Ómnibus, 3: Camión de Carga), <code>peso_medido</code> (float, toneladas, &gt; 0), <code>ejes</code> (int, 1 a 10) y <code>monto_peaje</code> (float, Gs.).<br><br><b>1. Lectura:</b> abrí el archivo y procesalo completo. Si no se puede abrir, imprimí <code>Error: no se pudo abrir peajes.txt</code>.<br><b>2. Validación:</b> si la categoría, el peso o los ejes no son válidos, o el monto es negativo, imprimí <code>Advertencia: registro invalido (MAL0001)</code> con su chapa y no lo cuentes.<br><b>3. Función <code>evaluar_sobrepeso(const struct RegistroPeaje *reg)</code>:</b> para la categoría 3, Límite = ejes × 3.5. Si <code>peso_medido</code> &gt; Límite, retorna la multa = 500.000 + 150.000 × ⌈exceso⌉, con exceso = <code>peso_medido</code> − Límite redondeado hacia arriba (podés usar <code>ceil()</code> de <code>math.h</code>). Si no hay sobrepeso o no es categoría 3, retorna 0.0.<br><b>4. Reporte:</b> cantidad de vehículos válidos por categoría, monto total recaudado (suma de peajes + suma de multas, con puntos de miles) y la mayor infracción: chapa y exceso en toneladas con 2 decimales (si empatan, la primera). Si no hubo ninguna: <code>No se registraron infracciones por sobrepeso.</code> El formato exacto está en "Ver ejemplo".',
+ [{ in: '', files: { 'peajes.txt': 'ABC1234 1 1.5 2 15000\nXYZ9876 3 18.2 4 40000\nBUS2020 2 12 3 30000\nMAL0001 4 2 2 15000\nCAM5555 3 9 2 40000\nCAM7777 3 7 2 40000\nNEG0002 1 -1 2 15000\nEJE0003 3 20 12 40000\nBUS2222 2 20 2 30000\nAUT3333 1 2 2 15000\n' }, has: ['Advertencia: registro invalido (MAL0001)', 'Advertencia: registro invalido (NEG0002)', 'Advertencia: registro invalido (EJE0003)', '=== REPORTE DE JORNADA DE PEAJE ===', 'Vehiculos procesados:', 'Categoria 1 (Automovil/Pick-up): 2', 'Categoria 2 (Omnibus): 2', 'Categoria 3 (Camion de Carga): 3', 'Monto total recaudado: 2.260.000 Gs.', 'Mayor infraccion por sobrepeso:', 'Chapa: XYZ9876', 'Exceso: 4.20 toneladas'] },
+  { in: '', files: { 'peajes.txt': 'AAA1111 1 1.2 2 15000\nBBB2222 3 10.5 3 40050\n' }, has: ['Categoria 1 (Automovil/Pick-up): 1', 'Categoria 2 (Omnibus): 0', 'Categoria 3 (Camion de Carga): 1', 'Monto total recaudado: 55.050 Gs.', 'No se registraron infracciones por sobrepeso.'], not: ['Advertencia', 'Chapa:'] },
+  { in: '', files: {}, has: ['Error: no se pudo abrir peajes.txt'], not: ['REPORTE'] }],
+R`#include <stdio.h>
+#include <string.h>
+#include <math.h>
+#define LIMITE_POR_EJE 3.5
+struct RegistroPeaje {
+    char chapa[8];
+    int categoria;
+    float peso_medido;
+    int ejes;
+    float monto_peaje;
+};
+// Retorna 1 si todos los datos del registro son validos
+int es_valido(const struct RegistroPeaje *reg) {
+    if (reg->categoria < 1 || reg->categoria > 3) return 0;
+    if (reg->peso_medido <= 0) return 0;
+    if (reg->ejes < 1 || reg->ejes > 10) return 0;
+    if (reg->monto_peaje < 0) return 0;
+    return 1;
+}
+// Retorna la multa por sobrepeso, o 0.0 si no corresponde
+float evaluar_sobrepeso(const struct RegistroPeaje *reg) {
+    float limite = reg->ejes * LIMITE_POR_EJE;
+    if (reg->categoria != 3 || reg->peso_medido <= limite) return 0.0;
+    return 500000 + 150000 * ceil(reg->peso_medido - limite);
+}
+// Imprime un monto con puntos de miles: 2260000 -> 2.260.000
+void imprimir_miles(int n) {
+    if (n >= 1000000) printf("%d.%03d.%03d", n / 1000000, n / 1000 % 1000, n % 1000);
+    else if (n >= 1000) printf("%d.%03d", n / 1000, n % 1000);
+    else printf("%d", n);
+}
+int main() {
+    struct RegistroPeaje reg;
+    int cantidad[4] = {0};              // se usan las posiciones 1, 2 y 3
+    double total = 0;
+    float mayor_exceso = 0;
+    char mayor_chapa[8] = "";
+    FILE *f = fopen("peajes.txt", "r");
+    if (f == NULL) {
+        printf("Error: no se pudo abrir peajes.txt\n");
+        return 1;
+    }
+    while (fscanf(f, "%7s %d %f %d %f", reg.chapa, &reg.categoria, &reg.peso_medido, &reg.ejes, &reg.monto_peaje) == 5) {
+        if (!es_valido(&reg)) {
+            printf("Advertencia: registro invalido (%s)\n", reg.chapa);
+        } else {
+            float multa = evaluar_sobrepeso(&reg);
+            cantidad[reg.categoria]++;
+            total += reg.monto_peaje + multa;
+            if (multa > 0) {
+                float exceso = reg.peso_medido - reg.ejes * LIMITE_POR_EJE;
+                if (exceso > mayor_exceso) {
+                    mayor_exceso = exceso;
+                    strcpy(mayor_chapa, reg.chapa);
+                }
+            }
+        }
+    }
+    fclose(f);
+    printf("=== REPORTE DE JORNADA DE PEAJE ===\n");
+    printf("Vehiculos procesados:\n");
+    printf("Categoria 1 (Automovil/Pick-up): %d\n", cantidad[1]);
+    printf("Categoria 2 (Omnibus):           %d\n", cantidad[2]);
+    printf("Categoria 3 (Camion de Carga):   %d\n", cantidad[3]);
+    printf("\nMonto total recaudado: ");
+    imprimir_miles((int)total);
+    printf(" Gs.\n\n");
+    if (mayor_exceso > 0) {
+        printf("Mayor infraccion por sobrepeso:\n");
+        printf("  Chapa: %s\n", mayor_chapa);
+        printf("  Exceso: %.2f toneladas\n", mayor_exceso);
+    } else {
+        printf("No se registraron infracciones por sobrepeso.\n");
+    }
+    return 0;
+}`),
+tema('Tema II · Catálogo de títulos', 'El catálogo digital de la facultad recibió M títulos de libros en una matriz de caracteres <code>titulos[MAX_M][MAX_LEN]</code>, con espacios de más y mayúsculas y minúsculas mezcladas.<br><br><b>1. Lectura:</b> leé M (de 1 a 20; si no es válido, volvé a leerlo) y después M títulos, uno por línea, de hasta 98 caracteres.<br><b>2. Sanitizar, carácter a carácter,</b> dejando el resultado en <code>destino[]</code>:<br>a) <b>Espacios:</b> eliminá los del inicio y el final, y reducí los repetidos entre palabras a uno solo.<br>b) <b>Formato título:</b> primera letra de cada palabra en mayúscula y el resto en minúscula.<br><b>3. Contar</b> las palabras de cada título.<br><b>4. Imprimir</b> <code>=== CATALOGO SANITIZADO ===</code> y cada título numerado con su cantidad: <code>1. El Quijote De La Mancha -&gt; 5 palabras</code>. Podés alinear las flechas con espacios.<br><br>En este tema el corrector sí distingue mayúsculas y espacios dentro del título.',
+ [{ in: '0\n25\n4\n   el   quijote de LA mancha  \nCIEN ANOS DE SOLEDAD\nla cAsA   de los    eSPIRITUS\n  breve historia del tiempo', has: ['=== CATALOGO SANITIZADO ===', '1. El Quijote De La Mancha', '-> 5 palabras', '2. Cien Anos De Soledad', '-> 4 palabras', '3. La Casa De Los Espiritus', '-> 5 palabras', '4. Breve Historia Del Tiempo', '-> 4 palabras'], raw: ['1. El Quijote De La Mancha', '2. Cien Anos De Soledad', '3. La Casa De Los Espiritus', '4. Breve Historia Del Tiempo'] },
+  { in: '2\n     DON     segundo     SOMBRA     \nyo el supremo', has: ['1. Don Segundo Sombra', '-> 3 palabras', '2. Yo El Supremo', '-> 3 palabras'], raw: ['1. Don Segundo Sombra', '2. Yo El Supremo'] }],
+R`#include <stdio.h>
+#include <ctype.h>
+#define MAX_M 20
+#define MAX_LEN 100
+// Copia origen en destino sin espacios de mas y en formato titulo
+void sanitizar(char origen[], char destino[]) {
+    int j = 0, nueva = 1;               // nueva = 1: la proxima letra inicia palabra
+    for (int i = 0; origen[i] != '\0'; i++) {
+        if (isspace(origen[i])) {
+            nueva = 1;
+        } else if (nueva) {
+            if (j > 0) destino[j++] = ' ';
+            destino[j++] = toupper(origen[i]);
+            nueva = 0;
+        } else {
+            destino[j++] = tolower(origen[i]);
+        }
+    }
+    destino[j] = '\0';
+}
+// En un titulo ya sanitizado: palabras = espacios + 1
+int contar_palabras(char cad[]) {
+    if (cad[0] == '\0') return 0;
+    int n = 1;
+    for (int i = 0; cad[i] != '\0'; i++)
+        if (cad[i] == ' ') n++;
+    return n;
+}
+int main() {
+    char titulos[MAX_M][MAX_LEN], destino[MAX_LEN];
+    int m;
+    do { scanf("%d", &m); } while (m < 1 || m > MAX_M);
+    while (getchar() != '\n');          // descarta el resto de la linea
+    for (int i = 0; i < m; i++) fgets(titulos[i], MAX_LEN, stdin);
+    printf("=== CATALOGO SANITIZADO ===\n");
+    for (int i = 0; i < m; i++) {
+        sanitizar(titulos[i], destino);
+        printf("%d. %-35s -> %d palabras\n", i + 1, destino, contar_palabras(destino));
+    }
     return 0;
 }`)]);
 
